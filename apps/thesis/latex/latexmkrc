@@ -1,0 +1,8 @@
+# Build with: latexmk   (output goes to build/)
+@default_files = ('main.tex');      # only the thesis, not personal.tex
+$pdf_mode = 1;                       # pdflatex
+$bibtex_use = 2;                     # run bibtex (natbib), clean .bbl on -C
+$out_dir = 'build';
+# minted needs -shell-escape (calls pygmentize)
+$pdflatex = 'pdflatex -shell-escape -interaction=nonstopmode -file-line-error %O %S';
+system('mkdir -p build/chapter');   # \include writes .aux files into subdirectories of build/

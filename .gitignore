@@ -1,0 +1,22 @@
+/.idea/
+*.iml
+create.sql
+
+# Kept locally, not part of the submitted repository
+# notes for the AI assistant
+CLAUDE.md
+.claude/
+PROGRESS.local.md
+# documents, literature PDFs and working notes; the notes contain personal data
+# of the participants (case summaries, quotes in the coding guide)
+/docs/*
+# except the demo video of the study system, linked in the README
+!/docs/demo.mp4
+/apps/thesis/notes/
+# registration form with personal data of the author
+/apps/thesis/latex/attachments/
+# exploration notebooks and generated pipeline data
+/apps/etl/notebooks/
+/apps/etl/data/
+# contact data of the author for the declaration
+/apps/thesis/latex/personal.tex

@@ -1,0 +1,17 @@
+# scripts/config/attractions_whitelist.txt
+# Tor: behalte ein Objekt, wenn es einen Attraktions-Tag matcht ODER eine wikidata-id hat.
+# Die wikidata-Zeile fängt notabel-aber-schräg-getaggte Orte, die kein Attraktions-Tag je
+# matchen würde: Königsallee=highway, Rhein=waterway, Altstadt=boundary, Brauhäuser=amenity=pub.
+# (Matcht exakt den Key 'wikidata', NICHT 'brand:wikidata' -> keine Ketten-Filialen.)
+
+wikidata
+
+# --- eindeutige Attraktions-Primärtags ---
+# tourism=aquarium,artwork,attraction,gallery,museum,picnic_site,theme_park,viewpoint,wilderness_hut,zoo
+# historic=archaeological_site,castle,church,fort,monument,ruins,battlefield,aircraft,ship,tank,memorial,city_gate,gate,manor,tower
+# leisure=garden,nature_reserve,park
+# natural=volcano,cliff,cave_entrance,spring,beach,peak,waterfall
+# man_made=lighthouse,obelisk,tower,watermill,windmill,bridge,pier
+# building=bunker,castle,church,pagoda,ruins,tower,windmill,lighthouse,cathedral,chapel,monastery,temple
+# amenity=fountain,theatre,arts_centre,concert_hall,marketplace,townhall,place_of_worship,pub,bar,cafe,restaurant,biergarten
+# place=square

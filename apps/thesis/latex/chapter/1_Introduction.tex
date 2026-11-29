@@ -1,0 +1,163 @@
+\chapter{Introduction}
+\label{cha:introduction}
+
+Recommender systems usually return a ranked list of single items, but a tourist with a few
+hours in a city needs more than a list: a route that fits both the
+tourist's own interests and the available time. Before a system can plan such
+a route for a new user, it has to learn these interests. This chapter explains
+why the way in which it learns them may matter for the route and states the
+research questions of this thesis.
+
+\section{Motivation}
+\label{sec:motivation}
+
+A tourist who spends a few hours in a city faces two tasks: finding out which
+places are worth a visit and fit their own interests, which is a matter of
+discovery and recommendation, and turning these places into a route that can
+be walked in the time available, which is a matter of planning and routing.
+
+The starting point of this thesis is Swipesight, a mobile app that I
+developed before writing this thesis \citep{nobis2026} and that supports the first of
+these tasks. The app shows the sights in the surroundings as a stack of cards,
+and a user rates each card with a swipe, like or dislike, without having to know
+the place beforehand. The stack, however, is not personalized: the cards are
+ordered by their distance to the user, and the ratings do not influence which
+places come next. The liked places are collected in a list and can be shown on a
+map, but the app leaves the second task to the user, who still has to decide
+which of these places to visit and in which order. What users want in the end is
+therefore not a list of places but a route that they can follow.
+
+Combining the two tasks is the idea behind the Tourist Trip Design Problem
+(TTDP), which asks for a route through points of interest (POIs) that fits the
+interests and the time of the tourist \citep{vansteenwegen2007}. The TTDP
+selects and orders the places, but it takes the interests themselves as input. Such a route
+can only be personalized if the system knows the interests of the user, and for
+a new user they have to be elicited first. Many approaches to the TTDP, however,
+take a profile of these interests as given (\Cref{sec:preferences-ttdp}). For a
+system that plans routes from scratch, it thus remains open how the profile is
+obtained and whether the way it is obtained affects how good the resulting
+route appears to the user.
+
+There are reasons to expect that it does. A system can ask about concrete
+items, as Swipesight does, or about abstract attributes, for example with
+sliders for categories such as nature or culture. Both have a cost for a
+tourist: stating interests in abstract terms requires knowledge of the domain,
+while a single rating of a concrete item says little about the underlying
+interest (\Cref{sec:elicitation-evidence}). A route adds
+a further step between profile and user. The tourist does not judge single
+recommendations but a sequence of places under a time budget, so the route
+optimization may hide an error in the profile or amplify it. Whether the
+differences between the forms of elicitation carry over to the route is
+therefore an open question.
+
+For Swipesight, this question has a practical consequence. Whether its
+item-based input or an attribute-based one is better suited for planning a
+route decides how the app should be developed further.
+The question also matters beyond Swipesight, because every system that
+recommends routes to new users has to choose a form of elicitation, and it has
+to make this choice before any data about the user exists. Knowing which form
+leads to routes that users perceive as better is therefore relevant for the
+design of such systems in general.
+
+\section{Problem Statement and Research Questions}
+\label{sec:research-questions}
+
+A route recommendation can only be as good as the profile of interests it is
+based on. Since a new user has no history from which a profile could be
+learned, the profile has to be elicited with a short interaction at the start.
+For this, two established forms exist (\Cref{sec:preference-elicitation}). In
+the \textbf{attribute-based} form, users state their preferences on abstract
+properties of items, in this thesis with sliders for categories such as nature,
+culture or art. In the \textbf{item-based} form, users rate concrete items, in
+this thesis POIs with a swipe, and the system derives the profile from the
+ratings. Both forms are explicit, but they differ in the kind of interaction and
+in the effort they demand from the user. For tourism, a direct comparison of
+the two within the generation of sightseeing routes is missing
+(\Cref{sec:research-gap}). In addition, it is unclear whether users perceive a
+personalized route as better at all than a route that is the same for
+everybody, for example one built from popular places only.
+
+The thesis therefore pursues two goals: a system that generates personalized
+sightseeing routes from open data, from the catalog of POIs to the finished
+route, and an empirical comparison of the two forms of elicitation within this
+system. The second goal depends on the first, because a difference between the
+routes can only be attributed to the elicitation if both forms feed the same
+item representation, ranking and route optimization. The research questions in
+\Cref{tab:research-questions} guide this thesis: a main question, two
+sub-questions (SQ1 and SQ2) and an exploratory question.
+
+\begin{longtable}{@{}P{0.23}P{0.77}@{}}
+\caption[Research questions of the thesis]{Research questions of the thesis.}\label{tab:research-questions}\tabularnewline
+\toprule
+& Question \\
+\midrule
+\endfirsthead
+\toprule
+& Question \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{Main question} & How do attribute-based (Slider) and item-based (Swipe) preference elicitation differ in terms of perceived quality and user experience when generating personalized sightseeing routes? \\
+\midrule[0.25pt]
+\textbf{SQ1} & To what extent does the perceived route quality of attribute-based and item-based personalized routes differ from a popularity-based baseline route? \\
+\midrule[0.25pt]
+\textbf{SQ2} & How can a semantic item vector be constructed from heterogeneous OpenStreetMap (OSM) data and the open data linked to it as a basis for a content-based recommender system in the TTDP context? \\
+\midrule[0.25pt]
+\textbf{Exploratory} & Which factors make it easier or harder for users to judge the quality of a generated sightseeing route? \\
+\end{longtable}
+
+The main question, SQ1 and the exploratory question are answered by the user
+study (\Cref{cha:user-study}), SQ2 by the design of the item vector and a
+plausibility check of it (\Cref{sec:item-vector}).
+
+The scope of the thesis is limited in several respects. It considers explicit
+elicitation for a new user in a single session. The study takes place in
+Düsseldorf with fixed route settings (\Cref{sec:study-design}), and the route is
+optimized with an existing solver (\Cref{sec:route-optimization}). Finally, the
+study is of a qualitative nature.
+
+\section{Contribution}
+\label{sec:contribution}
+
+The contribution of the thesis lies on the system side and on the empirical
+side:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{A route generation system from open data.} The thesis builds a
+  complete system that turns open data into a personalized sightseeing route.
+  It links OpenStreetMap, Wikidata and Wikipedia into a catalog of POIs and
+  represents every POI by a semantic item vector (SQ2). A content-based
+  ranking and a route optimization turn a profile in this vector space into a
+  route within a time budget. All parts rely on open data and open-source
+  software only.
+\item
+  \textbf{Two elicitation approaches in the same system.} Since the
+  attribute-based Slider and the item-based Swipe both lead to a profile in the
+  same item space, ranking and routing are identical for both. Together with a
+  popularity-based baseline, the two approaches can thus be compared without
+  any difference in the rest of the system.
+\item
+  \textbf{A direct comparison in a user study.} The thesis compares the two
+  approaches with each other and with the baseline in a qualitative
+  within-subject study. Besides the perceived quality of the routes, the study
+  captures how participants experience the input, whether they trust the
+  result and what makes a route hard to judge, and it traces problems of the
+  routes back to the part of the system that caused them.
+\end{itemize}
+
+\section{Structure of the Thesis}
+\label{sec:structure}
+
+The thesis is divided into eight chapters. \Cref{cha:foundations} introduces
+the foundations the thesis builds on: the Tourist Trip Design Problem,
+recommender systems, preference elicitation and the user experience of
+recommender systems. \Cref{cha:related-work} reviews the related work and
+derives the research gap from it. \Cref{cha:concept} describes the concept of
+the system, from the requirements to the route optimization, and
+\Cref{cha:implementation} its implementation. \Cref{cha:user-study} presents
+the user study and its results, which \Cref{cha:discussion} interprets and uses
+to answer the research questions. Finally, \Cref{cha:conclusion} summarizes the
+thesis, draws its conclusions and gives an outlook on further work.

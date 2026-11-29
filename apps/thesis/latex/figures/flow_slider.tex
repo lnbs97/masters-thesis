@@ -1,0 +1,13 @@
+% Flow of the slider slice (Section "Slice 2: User Profiling via Slider").
+% Needs: \usepackage[underline=false]{pgf-umlsd}
+\begin{sequencediagram}
+\newinst{user}{Participant}
+\newinst[1.9]{web}{Web app}
+\newinst[3.2]{api}{Backend}
+\newinst[3.0]{db}{Database}
+\mess{user}{set sliders}{web}
+\begin{call}{web}{POST /api/slider-values}{api}{ok}
+  \begin{call}{api}{save slider values}{db}{ok}
+  \end{call}
+\end{call}
+\end{sequencediagram}

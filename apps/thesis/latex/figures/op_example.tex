@@ -1,0 +1,27 @@
+% Example of an Orienteering Problem instance (Section "Orienteering Problem").
+\begin{tikzpicture}[
+  poi/.style={circle, draw, minimum size=8mm, inner sep=0pt, font=\small},
+  chosen/.style={poi, fill=blue!15, draw=blue!70!black, thick},
+  skipped/.style={poi, draw=gray, text=gray},
+  term/.style={rectangle, rounded corners=2pt, draw, minimum width=8mm, minimum height=7mm, inner sep=2pt, font=\small\bfseries},
+  path/.style={-{Stealth[length=2.5mm]}, very thick, blue!70!black},
+  alt/.style={gray, dashed},
+  time/.style={midway, fill=white, inner sep=1pt, font=\scriptsize}
+]
+\node[term] (s) at (0,0) {start};
+\node[term] (e) at (9,0) {end};
+\node[chosen] (a) at (2.5,1.6) {8};
+\node[chosen] (b) at (6.5,1.6) {6};
+\node[skipped] (c) at (3.5,-1.6) {2};
+\node[skipped] (d) at (6,-1.6) {3};
+
+\draw[alt] (s) -- (c) node[time] {2};
+\draw[alt] (c) -- (d) node[time] {2};
+\draw[alt] (d) -- (e) node[time] {3};
+\draw[alt] (a) -- (c) node[time] {3};
+\draw[alt] (b) -- (d) node[time] {3};
+
+\draw[path] (s) -- (a) node[time] {3};
+\draw[path] (a) -- (b) node[time] {4};
+\draw[path] (b) -- (e) node[time] {3};
+\end{tikzpicture}

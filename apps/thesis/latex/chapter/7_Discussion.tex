@@ -1,0 +1,355 @@
+\chapter{Discussion}
+\label{cha:discussion}
+
+The results of the study show a clear preference for swiping, but also ratings
+that point the other way and routes that were shaped by the system as much as by
+the input. This chapter first interprets
+the results in the context of the related work (\Cref{sec:interpretation}) and answers
+the research questions on this basis (\Cref{sec:answering-rqs}). It then names
+the limitations that restrict these answers (\Cref{sec:limitations}) and
+compares the system with its requirements (\Cref{sec:requirements-check}).
+
+\section{Interpretation and Context}
+\label{sec:interpretation}
+
+The findings themselves are reported in \Cref{sec:results}; this section asks
+why the participants experienced the methods and routes as they did, and how
+this relates to the literature of \Cref{cha:related-work} and the concepts of
+\Cref{sec:ux-recommender}. It begins with the difference in effort, turns to the
+contradiction between ratings and rankings and to the trust in the Swipe route,
+and ends with the role of the route generation and the comparison with the
+baseline.
+
+\subsection{Effort: Recognition Instead of Recall}
+
+Although swiping took longer, it was perceived as less effort than setting the
+sliders (\Cref{sec:results-effort}). The principle of recognition rather than
+recall \citep{nielsen1994} explains this contradiction. A swipe card shows a
+concrete place with a picture and a text, so the decision only requires
+recognizing whether it is appealing. A slider, in contrast, names an abstract
+category, and the user has to recall which places could belong to it and how
+much they care about them. Since the time on the cards was spent mostly on
+reading and commenting rather than on deciding, the measured duration and the
+perceived effort diverge. P5 illustrates this: P5 perceived the eight sliders as less
+effort but swiping more pleasant, so effort in the sense of the number of
+decisions and effort in the sense of cognitive strain point in different
+directions. In the framework of \citet[pp.~446--447]{knijnenburg2012}, this is
+the difference between an objective measure of the process and its subjective
+evaluation, and for the experience it is the latter that counts.
+
+Swiping also did more than elicit preferences, because the cards gave a first
+impression of the city. The swipe thus serves both tasks of the tourist named
+in \Cref{sec:motivation}: it supports discovery while it collects the input for
+the route, whereas the sliders only collect the input for the route. This may partly
+explain why all participants chose Swipe as the only method, even those who could
+express their preferences better with the sliders.
+
+The categories were the main obstacle of the sliders. The same category was
+understood in very different ways, and for a place such as a church the
+categories overlap. This matches the argument that tourists often cannot
+express their preferences in the terms of the system and know little about the
+domain, which led to picture-based elicitation \citep{neidhardt2015}. At the same
+time, it qualifies the expectation that the most suitable form depends on domain
+knowledge \citep[p.~454]{knijnenburg2012}. The two participants who preferred
+the sliders for expressing preferences, P3 and P5, know the city well, and P3
+also knows the vocabulary of architecture. Yet even they doubted the categories,
+and both chose Swipe as the only method. Domain knowledge may make attribute-based input possible, but here it did not make it preferred.
+
+These findings agree with \citet{fink2025}, where swiping scored highest in
+usability among four item-based methods, and with \citet{loepp2014}, where
+choosing among sample items was rated favorably in interaction effort and item
+fit. In addition, they show that the advantage of swiping also holds against an
+attribute-based method. It should be noted, however, that the attribute-based
+side was represented in its least favorable form. The method of
+\citet{qomariyah2021} lets users choose between pictures of categories and thus
+combines a category with something to recognize, whereas the sliders of this
+thesis show only the name, which is the purest form of recall.
+
+\subsection{Ratings Against Rankings}
+
+The questionnaire favors the Slider route on novelty, interaction adequacy,
+control and behavioral intention, while the rankings and the choice of a single
+method favor Swipe (\Cref{sec:results-ratings}). Three explanations come
+together here.
+
+First, several participants read the item on interaction adequacy as feedback on
+the finished route. In ResQue, interaction adequacy asks whether the system
+offers the means to state, revise and understand preferences, whereas control asks
+whether users feel able to steer the system with them, which the former strongly
+influences \citep[pp.~159--160, 163]{pu2011}. The first is about the offer, the
+second about the feeling.
+The prototype, however, offers no revision after the route is generated, and
+three participants missed it (\Cref{sec:results-trust}). The values for both
+personalized routes on these items therefore say more about the missing
+revision than about the elicitation.
+
+Second, the sliders make control visible. The user sets every category directly
+and sees all values at once, whereas the effect of a swipe on the profile stays
+hidden. This precision was the reason why P3 and P5 named the sliders as the
+better way to express their preferences. The analysis of the profiles shows,
+however, that this control was largely not real, since the slider values had
+little effect on the profile (\Cref{sec:limitations}). Perceived control and the
+actual influence of the input can thus diverge, which is in line with the
+distinction between subjective and objective system aspects
+\citep[p.~446]{knijnenburg2012}. For a system, this is a risk as well as a
+finding, because an interface that looks controllable can hide that the input
+barely matters.
+
+Third, the Slider route was always the last one and was compared with two
+predecessors. Its high novelty rating may partly reflect its many small
+monuments, which are unusual for a sightseeing tour, rather than a better fit.
+
+The rankings, in contrast, were given after all routes had been seen and came
+with reasons. They weigh the fit of the stops and the experience of the input,
+and both were judged better for Swipe. With five participants and a single
+questionnaire item per construct, the interview statements are the more reliable source for the comparison of the methods. The contradiction also shows
+the value of the qualitative design: the ratings alone would have suggested a
+preference for the sliders that none of the participants expressed when asked to
+choose.
+
+\subsection{Trust and Transparency}
+
+In the end, four of the five participants trusted the Swipe route most, because
+of their own input and the familiarity of the places (\Cref{sec:results-trust}).
+Both reasons, however, are only partly supported by the data, since the Swipe
+routes contained few of the liked POIs and some places of a kind the
+participants had disliked. This is the expected behavior of a content-based
+profile, which generalizes from the rated items to similar ones
+(\Cref{sec:profile-construction}), but it is not what the participants expected:
+they read the route as a selection of their likes, and only P3 described the
+generalization as intended. The familiarity, in turn, comes partly from the
+deck. Because it contains popular POIs (\Cref{sec:user-profiling}), liked places
+reappear on the route and are recognized.
+
+Trust thus rests on a visible connection between the input and the output. P5
+shows what happens when this connection is missing. With none of the liked POIs
+on the route, P5's trust in Swipe broke and even carried over to the sliders,
+because the swipe cards had revealed category assignments P5 disagreed with,
+while the sliders hide which places fall under a category. Transparency in one
+method thus affected the trust in the other. ResQue counts explanation as part
+of interaction adequacy \citep[p.~159]{pu2011}, but the prototype offers none,
+and neither does it offer a revision of the route; both are taken up in the
+outlook (\Cref{sec:outlook}).
+
+\citet{fink2025} found that swiping produced the least accurate profiles. The
+accuracy of the profiles was not measured here, but the Swipe profiles were more
+distinct from each other than the Slider profiles, and the Swipe routes were
+judged as more fitting. In this system, the weakness lies on the side
+of the attribute-based method, and more precisely in the mapping of the
+categories into the item space rather than in the slider interface.
+
+\subsection{The Route Between Profile and Experience}
+
+\Cref{sec:elicitation-evidence} asked whether a route hides or amplifies an error
+of the profile, and the study shows both. On the one hand, the optimizer
+amplified the weak Slider profiles. Since these profiles were almost identical,
+the Slider routes of all participants shared most of their stops, and the many
+short monuments that the optimizer prefers made them long and less convincing
+(\Cref{sec:results-fit}). On the other hand, the optimizer hid differences
+between the Swipe profiles: museums and theaters with a long visit ranked high
+for every participant but were never visited (\Cref{sec:results-traces}). The
+participants could not see this and attributed the missing places to the
+elicitation, most clearly P5, who concluded that the system \enquote{didn't
+listen}. Since a user judges the elicitation only through the route, the route
+generation has to be considered part of the elicitation method in such a
+comparison. An offline evaluation that compares recommended with visited POIs,
+as for TripBuilder \citep{brilhante2015}, would measure the ranking,
+but not how the optimizer changes what the user finally sees.
+
+The participants judged the routes mainly by their stops and much less by the
+walking time, the distance or the order (\Cref{sec:results-judging}), so for the
+experience the route was close to a list of items. The route itself mattered
+only in a few respects: the number of stops relative to the time, the
+attractiveness of the path between the stops, and practical information such as
+opening hours, which the participants needed to imagine the trip. One reason
+lies in the setting. Judging a route in the study is hypothetical, since nobody
+walked it. User experience includes the anticipated use of a system
+\citep[Sec.~3.2.3]{internationalorganizationforstandardization2018}, and the
+study captures exactly this anticipated experience. This explains why the stops
+dominate and suggests that the properties of the route itself become more
+important on a real trip.
+
+\subsection{Popularity and Personal Fit}
+
+The personalized routes were rated higher than the baseline on novelty and
+control and mostly ranked above it, but not in fit and hardly in trust and
+satisfaction (\Cref{sec:results-ratings,sec:results-fit}). This supports the assumption that a
+personalized route is perceived as better than a route of popular places, but
+only partly, and it shows that the baseline is more than a weak anchor. Its
+weakness appears for a user who knows all of its stops, such as P3, and its
+strength for a user who wants the highlights, such as P5. The personalized
+routes, in turn, suffer from problems of the system rather than from
+personalization as such: the bias against long visits removes the best-known
+museums, and the catalog contains little-known POIs that score well on
+similarity alone. Popularity and personal fit are therefore not alternatives but
+two signals that a route needs, and a personalized route could combine both
+(\Cref{sec:outlook}).
+
+\section{Answering the Research Questions}
+\label{sec:answering-rqs}
+
+On the basis of the results of \Cref{sec:results}, their interpretation in
+\Cref{sec:interpretation} and the design of the item vector, the research
+questions from \Cref{tab:research-questions} can now be answered. The answers
+describe what was observed with five participants, not how large an effect
+would be in a population.
+
+\paragraph{Main question: How do attribute-based (Slider) and item-based (Swipe)
+preference elicitation differ in terms of perceived quality and user
+experience?} The two methods differ more in the experience of the input than in
+the perceived quality of the routes. Swipe was preferred in the rankings, in
+trust and as the only method to offer. It was experienced as concrete, inspiring
+and less effort, because it asks for recognition instead of recall. The sliders
+gave a feeling of control, but their categories were perceived as abstract, and
+their actual influence on the profile was small. In the questionnaire, the Swipe
+route leads in fit and the Slider route in most other items, which mainly
+reflects the missing revision and the visible control of the sliders. However,
+the route quality cannot be attributed to the elicitation alone, because the
+optimizer changed what both profiles produced (\Cref{sec:limitations}).
+
+\paragraph{SQ1: To what extent does the perceived route quality of the personalized
+routes differ from a popularity-based baseline route?} Only to a limited extent.
+The personalized routes were rated higher on novelty and control and mostly
+ranked above the baseline, but in fit, trust and satisfaction the baseline was on
+a level with them and was valued as a tour of the highlights. Since the
+participants were not first-time visitors, the study probably overstates the
+advantage of personalization in novelty and understates the value of the
+baseline for real tourists.
+
+\paragraph{SQ2: How can a semantic item vector be constructed from heterogeneous
+OSM data and the open data linked to it?} By linking each POI via its
+\texttt{wikidata} tag to the lead paragraph of its Wikipedia article and
+embedding this text, since the OSM tags alone are too sparse
+(\Cref{sec:item-vector}). In the plausibility check, the nearest neighbors of
+three example POIs in the item vector space are mostly related places
+(\Cref{tab:nearest-neighbors}), and in the study, the Swipe profiles, which are
+built from item vectors alone, were distinct between participants
+(\Cref{fig:profile-similarity}). The vector, however, covers only POIs with a
+Wikipedia text, and it reflects what the text says about a place rather than
+what a visitor does there.
+
+\paragraph{Exploratory question: Which factors make it easier or harder for users to
+judge the quality of a generated route?} Participants judged a route mainly by
+its stops and much less by walking time, distance or order. Descriptions,
+pictures and the map made judging easier, whereas missing practical information,
+POI names that do not reveal the type of place (such as \enquote{oak and basalt column}), a map without stop names and the
+hypothetical setting made it harder. In addition, three participants missed a
+way to react to the finished route, which suggests that judging a route and
+correcting it belong together.
+
+\section{Limitations}
+\label{sec:limitations}
+
+The answers above are subject to limitations that concern the study and, more
+importantly for the interpretation, the system that generated the routes.
+
+\paragraph{Sample and setting.} Five participants from my personal environment
+are enough to find recurring patterns \citep{nielsen2000}, but not to
+generalize. They knew me, which may have made their ratings kinder. All
+of them had been to Düsseldorf before, so novelty and trust partly rest on
+recognizing places, which a tourist in an unknown city cannot do.
+
+\paragraph{Fixed order and single-item measures.} The fixed order of the
+conditions (\Cref{sec:study-design}) confounds condition and position, because
+the Slider route was always rated last. The order also led P4 to assume that the
+third route combined swipes and sliders, which is why P4's ranking is not
+counted as a preference for Slider. Moreover, each questionnaire construct is
+measured with a single item instead of a multi-item scale. A different reading of an item cannot be balanced by other items, and the reliability of
+the measures cannot be checked. The item on interaction adequacy was read in two ways, so its ratings say more
+about the missing revision than about the elicitation methods
+(\Cref{sec:interpretation}).
+
+\paragraph{Slider profiles hardly differ between participants.} The category
+prototypes are similar to each other (cosine similarity 0.52 to 0.71), so any
+weighted sum of them points in almost the same direction. As a result, the
+Slider profiles have a cosine similarity of 0.94 to 0.99 with each other
+(\Cref{fig:profile-similarity}), although the slider values differ widely. The
+study therefore compares Swipe with a weak implementation of attribute-based
+elicitation. An offline analysis of the stored slider values shows a simple
+remedy: when the prototypes are centered on their mean before the weighted sum,
+the profiles have a similarity of only $-0.19$ to $0.55$, their 20
+highest-ranked POIs barely overlap (mean Jaccard index 0.07 instead of 0.53),
+and the categories of these POIs follow the slider values (Spearman correlation
+0.76 to 0.90 instead of $-0.28$ to 0.78). No participant saw such routes. In addition, the swipe deck is diversified in the item space, while the
+prototypes are not, which may make the Swipe profile more informative.
+
+\paragraph{Bias of the optimizer against long visits.} The scale of the penalty
+(\Cref{sec:route-optimization}) keeps a POI with a long visit and a high score
+worth its own visit. Once the time budget is used up, however, the POI competes
+with the other POIs that could fill the same time, and the solver prefers the
+highest score per minute. In P1's Swipe route (\Cref{fig:trace}), for example,
+the Theatermuseum (score 1.0, 90 minutes) was ranked first but not visited,
+while the Hofgärtnerhaus (score 0.55, 20 minutes), at almost three times the
+score per minute, was. None of the fifteen routes contains a stop longer than 45
+minutes, although museums of 90 to 120 minutes were among the top candidates of
+every Swipe route (\Cref{fig:pool-durations}). The bias does not come from the
+penalty but from the time budget: the classical OP also adds up one score per
+visited POI, and its heuristics weigh the score of a vertex against the time to
+reach it \citep[pp.~2--3]{vansteenwegen2011}. In the TTDP literature it rarely
+shows, because many approaches ignore visit durations \citep[p.~1780]{lim2015},
+such as \citet{souffriau2008}, who assume them to be zero.
+\citet[p.~1783]{lim2015} shorten the visits to less interesting POIs, which frees
+time for the interesting ones, but they still add up one score per POI. All conditions share the optimizer, so the comparison stays fair, but participants may
+attribute a missing interest to the elicitation.
+
+\paragraph{Radius independent of time and transport mode.} In the system, the
+radius, the transport mode and the time budget can be set independently (in
+the study they were fixed, \Cref{sec:study-design}), and neither the
+ranking nor MMR considers the distance to the start point
+(\Cref{sec:candidate-ranking}). With a large radius, a short time budget or a
+start point at the edge of the city, the pool can contain POIs that
+cannot be reached within the budget. The solver does not fail in this case,
+since it may skip every POI, but the route draws on fewer effective candidates
+and, in the extreme, contains no stop. In the study this did not occur. The
+start point was central, 198 of the 306 POIs lie within 2 km of it
+(straight-line distance), even a POI at the edge of the 5 km radius can be
+reached on foot and back within the 240 minutes, and the routes used the budget
+almost completely (\Cref{sec:route-optimization}).
+
+\paragraph{POI data.} The catalog contains only POIs with a Wikidata entity and
+a Wikipedia text (\Cref{sec:data-basis}), and nature, gastronomy and leisure
+have about ten POIs each. In cities where fewer places are documented in
+Wikidata and Wikipedia than in Düsseldorf, the catalog is expected to become
+thinner. Furthermore, the \texttt{wikidata} tag does not always point to the
+physical object but sometimes to a related, often better-known entity: the tomb
+of Karl Immermann links to the poet, and a segment of the Berlin Wall in
+Düsseldorf to the Berlin Wall as a whole. Text and image then describe the
+related entity, and only the popularity of the few cases found was corrected by
+hand (\Cref{app:etl}). OSM provides tags such as \texttt{subject:wikidata} or
+\texttt{buried:wikidata} for this case, but they are not always used. Finally,
+participants named POIs that are no attractions, a duplicate and a seasonal POI,
+and the visit durations estimated per type did not always fit.
+
+\section{Comparison with the Requirements}
+\label{sec:requirements-check}
+
+Apart from the research questions, the system has to be measured against the
+requirements it was designed for. \Cref{tab:requirements-check} compares it with
+the requirements from \Cref{sec:system-overview}.
+
+\begin{longtable}{@{}P{0.29}P{0.17}P{0.54}@{}}
+\caption[Comparison of the system with the requirements]{Comparison of the system with the requirements.}\label{tab:requirements-check}\tabularnewline
+\toprule
+Requirement & Status & Evidence \\
+\midrule
+\endfirsthead
+\toprule
+Requirement & Status & Evidence \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+R1, one route per request & met & Ordered, circular routes; test routes with a budget of 240 minutes used 229 to 239 minutes (\Cref{sec:route-optimization}). \\
+\midrule[0.25pt]
+R2, personalization without interaction history & met & One elicitation step of a few minutes, including think-aloud (\Cref{tab:results-durations}). \\
+\midrule[0.25pt]
+R3, two elicitation approaches in one system & met with limits & Both profiles lie in the same item space, everything after the profile is identical (\Cref{sec:user-profiling}); the slider profiles hardly differ between participants (\Cref{sec:limitations}). \\
+\midrule[0.25pt]
+R4, a non-personalized baseline & met & The same route generation ranks by popularity without a profile (\Cref{sec:user-profiling}). \\
+\midrule[0.25pt]
+R5, comparability and reproducibility & met & Fixed deck and parameters, every route stored with a trace (\Cref{sec:slice-route-generation}). \\
+\midrule[0.25pt]
+R6, heterogeneous, sparse data & met with limits & Catalog from open data, enriched via Wikidata and Wikipedia; POIs without a Wikidata entry are missing; most top sights of travel websites for Düsseldorf, Cologne and Bonn are covered (\Cref{sec:data-basis}). \\
+\midrule[0.25pt]
+R7, short waiting time & met & 3.3 to 7.0 seconds per route in the study (median 6.4), below the limit of about ten seconds. \\
+\end{longtable}

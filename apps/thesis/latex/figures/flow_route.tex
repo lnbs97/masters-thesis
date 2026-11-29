@@ -1,0 +1,37 @@
+% Flow of the route generation (Section "Slice 3: Route Generation").
+% Needs: \usepackage[underline=false]{pgf-umlsd}
+\begin{sequencediagram}
+\newinst{web}{Web app}
+\newinst[3.3]{api}{Backend}
+\newinst[4.4]{db}{Database}
+\newinst[2.4]{osrm}{OSRM}
+\begin{call}{web}{POST /api/trips}{api}{route}
+  \begin{call}{api}{find POIs (lat, lon, radius)}{db}{POIs}
+  \end{call}
+  \begin{sdfragment}{api}{alt}{[swipe]}
+    \begin{call}{api}{load swipes (participant id)}{db}{swipes}
+    \end{call}
+    \begin{call}{api}{load embeddings (POI ids)}{db}{POI embeddings}
+    \end{call}
+    \begin{callself}{api}{compute profile}{}
+    \end{callself}
+    \sdaltseparator{[slider]}
+    \begin{call}{api}{load slider values (participant id)}{db}{slider values}
+    \end{call}
+    \begin{call}{api}{load prototypes}{db}{8 category prototypes}
+    \end{call}
+    \begin{callself}{api}{compute profile}{}
+    \end{callself}
+  \end{sdfragment}
+  \begin{callself}{api}{rank POIs, select pool of 50}{}
+  \end{callself}
+  \begin{call}{api}{get travel time matrix (coordinates)}{osrm}{travel time matrix}
+  \end{call}
+  \begin{callself}{api}{optimize route (OR-Tools)}{}
+  \end{callself}
+  \begin{call}{api}{get leg geometry (from, to)}{osrm}{polylines}
+  \end{call}
+  \begin{call}{api}{save route}{db}{ok}
+  \end{call}
+\end{call}
+\end{sequencediagram}

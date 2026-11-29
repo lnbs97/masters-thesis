@@ -1,0 +1,126 @@
+\chapter{Conclusion and Outlook}
+\label{cha:conclusion}
+
+After the discussion of the results, this chapter steps back and asks what the
+thesis has achieved and what remains open. \Cref{sec:summary} summarizes the
+thesis and draws the conclusions, and \Cref{sec:outlook} derives the next steps.
+
+\section{Summary and Conclusion}
+\label{sec:summary}
+
+The thesis started from a gap between two lines of work. Approaches to the
+TTDP take the interests of the tourist as given, whereas
+studies on preference elicitation rarely produce a route
+(\Cref{sec:research-gap}). The thesis therefore asked how attribute-based
+elicitation with sliders and item-based elicitation with swipes differ when the
+result is a personalized sightseeing route.
+
+To answer this question, the thesis built a system that generates sightseeing
+routes from open data. An ETL pipeline builds a catalog of 311 POIs for
+Düsseldorf from OpenStreetMap, Wikidata and Wikipedia, and every POI is
+represented by the embedding of its Wikipedia lead paragraph. Swipe and Slider
+both lead to a profile in this vector space, so that ranking, MMR and route
+optimization with OR-Tools are the same for both and for a popularity-based
+baseline. The system meets its requirements, with limits in the coverage of the
+catalog and in the slider profiles (\Cref{sec:requirements-check}). In a
+qualitative within-subject study, five participants then generated and assessed
+a baseline, a Swipe and a Slider route. The methods differed more in the
+experience of the input than in the perceived quality of the routes: all five
+participants would offer only Swipe, whereas the personalized routes were
+preferred in the interviews but not consistently judged as more fitting than
+the baseline (SQ1).
+The item vector could be built from the Wikipedia text that each POI is linked
+to via Wikidata (SQ2), and the participants judged a route mainly by its stops
+(\Cref{sec:answering-rqs}).
+
+The findings show that a user experiences the elicitation only through the
+route it leads to: part of the perceived quality of the routes was caused by
+the ranking and the optimization rather than by the elicitation. A comparison
+of elicitation methods in route recommendation therefore always measures the
+whole chain. The most general lesson of the thesis is that the elicitation,
+the ranking and the optimization have to be designed and evaluated together:
+a more accurate profile does not lead to a better route if the optimizer
+passes over the places that the profile ranks highest.
+
+For Swipesight, the question from the introduction (\Cref{sec:motivation}) can
+be answered for the input, but not yet for the route. The item-based input
+that the app already uses is the one that all participants would keep, so
+there is no reason to replace it with sliders. What the app lacks is the
+second task, the route. The route generation of this thesis can turn the
+swipes into a route, and the study shows that such a route has to stay open to
+correction, since three of the five participants missed a way to change its
+stops.
+
+These conclusions rest on five participants who knew Düsseldorf and on a
+system that limited the comparison (\Cref{sec:limitations}). The preference
+for Swipe in the experience of the input was nevertheless consistent and agrees
+with the literature (\Cref{sec:elicitation-evidence}). Whether item-based elicitation also leads
+to better routes than an attribute-based method that actually personalizes
+remains open, and it is the first question that the outlook takes up.
+
+\section{Outlook}
+\label{sec:outlook}
+
+The open points of the thesis suggest five directions for further work: the
+system, the interaction, the data, the evaluation and extensions of the problem.
+
+\paragraph{Correcting the system.} Two corrections come first, because they
+limit the comparison most (\Cref{sec:limitations}): centering the category
+prototypes before the weighted sum, which makes the Slider profiles distinct,
+and reducing the bias of the optimizer against long visits, for instance by a
+penalty that also takes the visit duration of a POI into account, so that the
+solver weighs POIs by their score rather than by their score per minute. The
+study should then be repeated to find
+out whether Swipe remains preferred against an attribute-based method that
+actually personalizes. Further improvements are a pool limited to reachable
+POIs instead of a radius, one stop per group of similar POIs, and a tuning of
+the parameters that were set once.
+
+\paragraph{Interaction and transparency.} The study points to three changes of
+the interaction. First, the route should be open to revision after it is
+generated, either by removing or replacing a stop, as in the customization
+function of electronic tourist guides \citep[p.~292]{gavalas2014}, by a like
+or dislike on a stop that updates the profile, or by adjusting the derived
+profile, as in \citet{sertkan2020}, which would also turn the route into a
+source of feedback. Second, short explanations of why a stop was chosen, for
+example its similarity to a liked place, could make the connection between the
+input and the route visible. Third,
+the sliders could show a few example places per category, which addresses both
+their abstractness and the missing transparency of what a category contains.
+Beyond these changes, a hybrid elicitation could combine the strengths of both
+methods, with swiping for the inspiring, concrete start and sliders for
+adjusting the weights afterwards. The categories themselves could be derived
+from the catalog by clustering the item vectors and naming the clusters after
+inspecting them, which would give categories that fit the catalog and are less
+similar to each other than the handwritten prototypes. Finally, the route could keep a share of popular POIs, or
+the system could ask whether the user already knows the city, as P5 suggested,
+in order to combine the strength of the baseline with personalization.
+
+\paragraph{Data.} The catalog is limited to POIs with a Wikidata entry and a
+Wikipedia text, and nature, gastronomy and leisure contain only about ten POIs
+each (\Cref{sec:data-basis}). Other text sources, such as descriptions from OSM
+or reviews, could extend this coverage. The hand-set rules of the ETL pipeline,
+such as the relevance per tag type and the manual corrections (\Cref{app:etl}),
+could be replaced by an automatic judgment whether a POI is worth a visit, for
+example by a language model, with the check against travel websites as a
+benchmark. The visit durations are so far
+estimated per type of POI. Opening hours or visitor data would give better
+values and allow time windows in the route model. The informal choice of the embedding model
+(\Cref{sec:item-vector}) could rest on a small labeled sample.
+
+\paragraph{Evaluation.} A larger study
+with a counterbalanced order of the conditions, multi-item scales and
+participants from outside my personal environment could test whether the observed
+preferences hold and how large the differences are. A study in a city the
+participants do not know would come closer to the tourist scenario, in which novelty and trust depend on the
+system rather than on recognition. A field study in which participants walk
+their route would show whether the walking time and the order of the stops gain
+weight once the trip is real.
+
+\paragraph{Extensions of the problem.} The thesis considered one tourist, one
+session, one walking route and fixed settings. Natural extensions are therefore
+routes for groups with a common profile, further constraints such as opening
+hours, several days or multimodal transport, and profiles that develop over
+several sessions with implicit feedback. The mobile Swipesight app, which
+already collects swipes, is the place to bring these extensions together, and
+the route generation of this thesis can turn its swipes into a route.

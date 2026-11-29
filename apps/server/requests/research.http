@@ -1,0 +1,47 @@
+# In-file variables must be declared at the top, before any request. Run the
+# first request, then paste the "token" from its JSON response here.
+@token = 88a535ce-2831-4c82-8b9f-69d8b0887b37
+
+### Create an invite (admin) - copy the returned token into @token above
+POST {{host}}/admin/invites
+Content-Type: application/json
+X-Admin-Secret: local-dev-secret
+
+{
+  "label": "test participant",
+  "count": 1
+}
+
+### Create an invite - wrong secret -> expect 403
+POST {{host}}/admin/invites
+Content-Type: application/json
+X-Admin-Secret: nope
+
+{}
+
+### Progress without a session -> expect 401
+GET {{host}}/api/research/progress
+
+### Redeem the invite -> 200 { "currentStep": "WELCOME" }, sets JSESSIONID cookie
+POST {{host}}/invite/{{token}}
+
+### Redeem again -> expect 409 (single-use token)
+POST {{host}}/invite/{{token}}
+
+### Redeem an unknown token -> expect 404
+POST {{host}}/invite/00000000-0000-0000-0000-000000000000
+
+### Progress with the session cookie -> currentStep + completedSteps
+GET {{host}}/api/research/progress
+
+### Advance the wrong step -> expect 409
+POST {{host}}/api/research/progress/advance
+Content-Type: application/json
+
+{ "completedStep": "BLOCK_1_ROUTE" }
+
+### Advance the current step (WELCOME) -> moves to the first block step
+POST {{host}}/api/research/progress/advance
+Content-Type: application/json
+
+{ "completedStep": "WELCOME" }

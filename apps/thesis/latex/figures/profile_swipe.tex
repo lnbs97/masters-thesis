@@ -1,0 +1,38 @@
+% Swipe profile as a vector construction in the item space (Section "User Profiling").
+% Two-dimensional sketch: the item vectors lie on the unit circle (drawn with radius 2.6),
+% liked at 30, 70, 120 degrees, disliked at -10, 10 degrees, gamma = 0.5.
+% The coordinates below are computed from these angles.
+% Drawn at its natural size, so that all text is printed at \footnotesize.
+\begin{tikzpicture}[scale=1.1,
+    every node/.append style={font=\footnotesize},
+    liked/.style={circle, fill=blue!70!black, inner sep=0pt, minimum size=2mm},
+    disliked/.style={circle, draw=gray, fill=white, thick, inner sep=0pt, minimum size=2mm},
+    pt/.style={circle, fill=black, inner sep=0pt, minimum size=1.3mm},
+    vec/.style={-{Stealth[length=2mm]}, thick},
+    prof/.style={-{Stealth[length=2.6mm]}, very thick, blue!70!black}]
+% part of the unit circle
+\draw[gray!60] (-40:2.6) arc (-40:150:2.6);
+\fill (0,0) circle (1.2pt);
+
+% swiped POIs
+\node[liked] at (30:2.6) {};
+\node[liked] at (70:2.6) {};
+\node[liked] at (120:2.6) {};
+\node[disliked] at (-10:2.6) {};
+\node[disliked] at (10:2.6) {};
+
+% means and Rocchio construction
+\draw[vec, gray, dashed] (0,0) -- node[below, pos=0.6, text=black] {$\bar{v}_{-}$} (2.561,0);
+\draw[vec] (0,0) -- (0.614,1.999) node[pt] {} node[right, xshift=1pt] {$\bar{v}_{+}$};
+\draw[vec] (0.614,1.999) -- node[above] {$-\gamma\,\bar{v}_{-}$} (-0.666,1.999);
+% normalized profile on the unit circle
+\draw[prof] (0,0) -- (-0.821,2.467) node[above, text=blue!70!black] {profile};
+\node[pt] at (-0.666,1.999) {};
+
+% legend
+\node[liked] (k1) at (-2.4,-0.5) {};
+\node[right, xshift=2pt] at (k1.east) {liked POI};
+\node[disliked] (k2) at (-2.4,-0.95) {};
+\node[right, xshift=2pt] at (k2.east) {disliked POI};
+\draw[prof] (-2.55,-1.4) -- (-2.05,-1.4) node[right, text=black] {profile};
+\end{tikzpicture}

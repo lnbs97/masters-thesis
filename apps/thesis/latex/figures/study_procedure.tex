@@ -1,0 +1,36 @@
+% UML activity diagram with partitions: procedure of a session (Section "Study Design", subsection "Procedure").
+% Drawn at its natural size (no \resizebox), so that all text is printed at \footnotesize.
+% Needs: the UML styles and TikZ libraries from main.tex.
+\begin{tikzpicture}[
+    a/.style={umlaction, text width=3.6cm, minimum height=1.2cm, execute at begin node={\hyphenpenalty=10000\relax}},
+    every node/.append style={font=\footnotesize}]
+% partitions (two vertical lanes)
+\draw (0,0.8) rectangle (11,-12.2);
+\draw (5.5,0.8) -- (5.5,-12.2);
+\draw (0,0) -- (11,0);
+\node[font=\footnotesize\bfseries] at (2.75,0.4) {Moderator};
+\node[font=\footnotesize\bfseries] at (8.25,0.4) {Participant in the prototype};
+
+% moderator
+\node[umlinitial] (start) at (2.75,-0.6) {};
+\node[a] (intro) at (2.75,-2.2) {Obtain consent, start recording, ask background questions, explain think-aloud};
+\node[a] (interview) at (2.75,-10.0) {Conduct closing interview};
+\node[umlfinal] (end) at (2.75,-11.4) {};
+\node[umlnote, text width=3.6cm, font=\footnotesize] at (2.75,-6.1) {Think-aloud and audio recording throughout the session};
+
+% participant
+\node[a] (settings) at (8.25,-2.2) {Confirm fixed route settings};
+\node[a] (base)  at (8.25,-4.15) {\textbf{Baseline}: generate route, questionnaire};
+\node[a] (swipe) at (8.25,-6.1) {\textbf{Swipe}: rate 30 POIs, generate route, questionnaire};
+\node[a] (slider) at (8.25,-8.05) {\textbf{Slider}: set 8 sliders, generate route, questionnaire};
+\node[a] (compare) at (8.25,-10.0) {Compare the three routes};
+
+\draw[umlflow] (start) -- (intro);
+\draw[umlflow] (intro) -- (settings);
+\draw[umlflow] (settings) -- (base);
+\draw[umlflow] (base) -- (swipe);
+\draw[umlflow] (swipe) -- (slider);
+\draw[umlflow] (slider) -- (compare);
+\draw[umlflow] (compare) -- (interview);
+\draw[umlflow] (interview) -- (end);
+\end{tikzpicture}

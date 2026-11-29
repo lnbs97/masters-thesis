@@ -1,0 +1,34 @@
+# Single origin for the remote study sessions (see README.md in this folder).
+# Cloudflare Tunnel -> :8081 -> this Caddy -> static web build / Spring backend.
+# Only /api/* and the invite redemption (POST /invite/*) reach the backend;
+# /admin/* is deliberately not routed and falls through to the SPA.
+:8081 {
+	encode gzip
+
+	# The browser sends an Origin header on POSTs, even same-origin ones. Spring
+	# sees http:// + a different port behind the proxy, treats it as cross-origin
+	# and rejects it (403) because only localhost:5173 is allowed. Since web and
+	# API share one origin, CORS is not needed: strip Origin.
+	handle /api/* {
+		reverse_proxy host.docker.internal:8080 {
+			header_up -Origin
+		}
+	}
+
+	# GET /invite/<token> is a SPA route; only the POST goes to the backend.
+	@redeem {
+		method POST
+		path /invite/*
+	}
+	handle @redeem {
+		reverse_proxy host.docker.internal:8080 {
+			header_up -Origin
+		}
+	}
+
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

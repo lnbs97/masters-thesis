@@ -1,0 +1,49 @@
+### Prerequisite: redeem an invite in research.http first so the client holds a
+### JSESSIONID cookie. The participant is taken from the session, never the body.
+
+### Save a swipe - like
+POST {{host}}/api/swipes
+Content-Type: application/json
+
+{
+  "poiId": "Q2496254",
+  "type": "LIKE"
+}
+
+### Save a swipe - dislike
+POST {{host}}/api/swipes
+Content-Type: application/json
+
+{
+  "poiId": "Q106691961",
+  "type": "DISLIKE"
+}
+
+### Save slider values - one value per POI category
+POST {{host}}/api/slider-values
+Content-Type: application/json
+
+{
+  "sliderValues": [
+    { "category": "NATURE", "value": 0.0 },
+    { "category": "ART", "value": 1.0 },
+    { "category": "HISTORY", "value": 0.0 },
+    { "category": "ARCHITECTURE", "value": 0.0 },
+    { "category": "RELIGION", "value": 0.0 },
+    { "category": "LEISURE", "value": 0.0 },
+    { "category": "GASTRONOMY", "value": 0.0 },
+    { "category": "URBAN_LIFE", "value": 0.0 }
+  ]
+}
+
+### Save slider values - invalid (missing a category) -> expect 500
+### (no global exception handler yet to map this IllegalArgumentException to 400)
+POST {{host}}/api/slider-values
+Content-Type: application/json
+
+{
+  "sliderValues": [
+    { "category": "NATURE", "value": 0.8 },
+    { "category": "ART", "value": 0.3 }
+  ]
+}

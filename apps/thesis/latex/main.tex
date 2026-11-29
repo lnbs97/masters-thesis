@@ -1,0 +1,353 @@
+%\documentclass[12pt]{article}
+\documentclass[BCOR=12mm, DIV, titlepage, a4paper, oneside, 12pt]{report}
+
+% Hier eigene Daten einfügen um Kürzel zu nutzen
+\newcommand{\authorname}{Leo Nobis}
+\newcommand{\matnr}{835912}
+\newcommand{\titelname}{Towards Solving the Tourist Trip Design Problem: A Comparison of Attribute-Based and Item-Based Preference Elicitation}
+\newcommand{\titelnameDE}{Auf dem Weg zur Lösung des Tourist Trip Design Problems: Ein Vergleich von attributbasierter und itembasierter Präferenzerhebung}
+\newcommand{\untertitelname}{}
+
+\newcommand{\supervisor}{Prof.\,Dr.\,Philipp Krieter}
+\newcommand{\chair}{Professur für Beispiele \& Prüfungen}
+\newcommand{\secsupervisor}{Prof.\,Dr.-Ing.\,Markus Dahm}
+\newcommand{\secchair}{Professur}
+
+\newcommand{\art}{Master's Thesis}
+\newcommand{\fachgebiet}{Media Informatics}
+\newcommand{\autor}{Leo Nobis}
+\newcommand{\studienbereich}{Media Informatics}
+\newcommand{\jahr}{2026}
+\newcommand{\ort}{Düsseldorf}
+\newcommand{\abgabedatum}{30. November 2026} % due date from the registration form, used in the declaration
+% contact data for the declaration, kept in the gitignored personal.tex
+\IfFileExists{personal.tex}{\input{personal}}{\newcommand{\anschrift}{}\newcommand{\email}{}}
+
+\newcommand{\changefont}[3]{\fontfamily{#1} \fontseries{#2} \fontshape{#3} \selectfont}
+
+\newcommand{\bs}{$\backslash$}
+
+% erzeugt ein Listenelement mit fetter �berschrift 
+\newcommand{\itemd}[2]{\item{\textbf{#1}}\\{#2}}
+
+% einige Befehle zum Zitieren --------------------------------------------------
+\newcommand{\Zitat}[2][\empty]{\ifthenelse{\equal{#1}{\empty}}{\citep{#2}}{\citep[#1]{#2}}}
+
+% zum Ausgeben von Autoren
+\newcommand{\AutorName}[1]{\textsc{#1}}
+\newcommand{\Autor}[1]{\AutorName{\citeauthor{#1}}}
+
+% verschiedene Befehle um W�rter semantisch auszuzeichnen ----------------------
+\newcommand{\NeuerBegriff}[1]{\textbf{#1}}
+\newcommand{\Fachbegriff}[1]{\textit{#1}}
+
+\newcommand{\Eingabe}[1]{\texttt{#1}}
+\newcommand{\Code}[1]{\texttt{#1}}
+\newcommand{\Datei}[1]{\texttt{#1}}
+
+\newcommand{\Datentyp}[1]{\textsf{#1}}
+\newcommand{\XMLElement}[1]{\textsf{#1}}
+\newcommand{\Webservice}[1]{\textsf{#1}}
+
+\newcommand*{\captionsource}[2]{%
+  \caption[{#1}]{%
+    #1%
+    \\\hspace{\linewidth}%
+    \small\textbf{Quelle:} #2%
+  }%
+}
+
+% Blindtext für Template
+\usepackage{blindtext}
+
+\usepackage{scrhack}
+\usepackage[ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{longtable,booktabs,array,calc}
+\renewcommand{\arraystretch}{1.2} % a bit more space between table lines
+\newcounter{none} % counter for uncaptioned longtables (\def\LTcaptype{none} keeps them from using the table counter)
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{\dimexpr #1\linewidth-2\tabcolsep\relax}} % paragraph column, width as a fraction of the line
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\usepackage{caption}
+\usepackage{subfigure}
+
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage[onehalfspacing]{setspace}
+\usepackage{tikz,ifthen}
+\usetikzlibrary{arrows.meta, fit, positioning, calc, shapes.misc, shapes.geometric, shapes.multipart}
+% UML styles for the deployment and activity diagrams in figures/.
+\tikzset{
+  % deployment diagram: node as a 3D box, artifact as a plain rectangle
+  umlnode/.style={draw, fill=white, align=center, font=\footnotesize,
+    inner sep=4pt,
+    append after command={\pgfextra{\let\umln\tikzlastnode
+      \draw ($(\umln.north west)$) -- ++(0.22,0.22)
+        -- ($(\umln.north east)+(0.22,0.22)$) -- ($(\umln.south east)+(0.22,0.22)$)
+        -- (\umln.south east);
+      \draw (\umln.north east) -- ++(0.22,0.22);}}},
+  umlartifact/.style={draw, fill=white, align=center, font=\footnotesize,
+    minimum height=1cm, inner sep=3pt},
+  umlpath/.style={thick},
+  umlpathlabel/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center},
+  % activity diagram
+  umlaction/.style={draw, rounded corners=6pt, fill=white, align=center,
+    font=\footnotesize, minimum height=1cm, inner sep=4pt},
+  umlobject/.style={draw, fill=white, align=center, font=\footnotesize,
+    minimum height=0.9cm, inner sep=4pt},
+  umlinitial/.style={circle, fill=black, minimum size=0.35cm, inner sep=0pt},
+  umlfinal/.style={circle, draw, minimum size=0.42cm, inner sep=0pt,
+    path picture={\fill[black] (path picture bounding box.center) circle (0.12cm);}},
+  umldecision/.style={diamond, draw, fill=white, minimum size=0.6cm, inner sep=0pt},
+  umlflow/.style={-{Straight Barb[length=1.6mm, width=2.8mm]}, thick},
+  umlguard/.style={font=\scriptsize, inner sep=1pt},
+  % comment: rectangle with a folded corner (dog-ear) at the top right
+  umlnote/.style={font=\scriptsize, align=left, inner sep=4pt, inner xsep=8pt,
+    append after command={\pgfextra{\let\umlc\tikzlastnode
+      \path (\umlc.north east) coordinate (umlnoteNE) (\umlc.north west) coordinate (umlnoteNW)
+            (\umlc.south east) coordinate (umlnoteSE) (\umlc.south west) coordinate (umlnoteSW);
+      \draw (umlnoteNW) -- ([xshift=-6pt]umlnoteNE) -- ([yshift=-6pt]umlnoteNE)
+        -- (umlnoteSE) -- (umlnoteSW) -- cycle;
+      \draw ([xshift=-6pt]umlnoteNE) -- ([xshift=-6pt, yshift=-6pt]umlnoteNE)
+        -- ([yshift=-6pt]umlnoteNE);}}},
+}
+\usepackage{pgfplots} % data figures
+\pgfplotsset{compat=1.18}
+\usepackage[underline=false]{pgf-umlsd} % UML sequence diagrams
+% pgf-umlsd draws the lifelines as thin dotted lines that almost vanish in
+% print. Draw them as dashed lines (the UML notation) with a stronger stroke.
+\usepackage{etoolbox}
+\tikzset{umllifeline/.style={line width=0.6pt, dash pattern=on 3pt off 2pt}}
+\makeatletter
+\patchcmd{\endsequencediagram}{\draw[dotted]}{\draw[umllifeline]}{}
+  {\PackageWarning{main}{Could not patch the pgf-umlsd lifelines}}
+% Activation bars are only filled for instances with a color, otherwise the
+% lifeline shows through. Fill them white so they cover the lifeline, as in UML.
+\renewcommand*{\drawthread}[2]{%
+  \begin{pgfonlayer}{umlsd@threadlayer}
+    \draw[fill=white, threadstyle] (#1.west) -- (#1.east) -- (#2.east) -- (#2.west) -- cycle;
+  \end{pgfonlayer}%
+}
+\makeatother
+% Combined fragment whose left edge lies a given distance (in cm) left of a
+% lifeline, instead of at the left edge of its content as in sdblock. Keeps the
+% fragment off the lifelines it does not involve.
+% \begin{sdfragment}[distance]{lifeline}{operator}{guard} ... \end{sdfragment}
+\makeatletter
+\newcounter{sdfragsep}
+\newenvironment{sdfragment}[4][3]{%
+  \stepcounter{seqlevel}%
+  \stepcounter{blocklevel}%
+  \coordinate (blockbeg\theblocklevel) at (0,-\theseqlevel*\unitfactor-\unitfactor);%
+  \coordinate (sdfragwest) at ([xshift=-#1cm]#2);%
+  \stepcounter{seqlevel}%
+  \setcounter{sdfragsep}{0}%
+  \def\sdfrag@name{#3}\def\sdfrag@guard{#4}%
+  \begin{pgfinterruptboundingbox}%
+}{%
+  \coordinate (blockend) at (0,-\theseqlevel*\unitfactor-2*\unitfactor);%
+  \path (current bounding box.east)+(0.2,0) node (boxeast) {};%
+  \path (sdfragwest |- {blockbeg\theblocklevel}) node (nw) {};%
+  \node[blockstyle] (blocktitle) at (nw) {\sdfrag@name};%
+  \path (blocktitle.south east) + (0,0.2) node (set) {}
+    (blocktitle.south east) + (-0.2,0) node (seb) {}
+    (blocktitle.north east) + (0.2,0) node (comm) {};%
+  \draw[fill=white] (blocktitle.north west) -- (blocktitle.north east) --
+    (set.center) -- (seb.center) -- (blocktitle.south west) -- cycle;%
+  \node[blockstyle] (blocktitle) at (nw) {\sdfrag@name};%
+  \node[blockcommentstyle] at (comm) {\sdfrag@guard};%
+  \end{pgfinterruptboundingbox}%
+  \draw (boxeast |- blockend) rectangle (nw);%
+  % operand separators, drawn here since the right edge is known only now
+  \ifnum\value{sdfragsep}>0
+    \foreach \s in {1,...,\value{sdfragsep}}{%
+      \draw[dashed] (altsep\s) -- (boxeast |- altsep\s);}%
+  \fi
+  \addtocounter{blocklevel}{-1}%
+  \stepcounter{seqlevel}%
+}
+\makeatother
+% Separator between two operands of an sdfragment: a dashed line across the
+% fragment and the guard of the next operand below it, at the left edge. The
+% offset matches the calls, which pgf-umlsd places half a step below the level.
+\newcommand{\sdaltseparator}[1]{%
+  \stepcounter{seqlevel}%
+  \stepcounter{sdfragsep}%
+  \path (sdfragwest |- 0,-\theseqlevel*\unitfactor-0.6*\unitfactor) coordinate (altsep\thesdfragsep);%
+  \node[anchor=north west, font=\small] at ([xshift=0.3cm]altsep\thesdfragsep) {#1};%
+  \stepcounter{seqlevel}%
+}
+% pgf-umlsd puts the label of a self call above the arrow, on top of the lifeline,
+% draws a nested activation of almost no height and a reply loop that starts on
+% the outer activation. The same environment as in the package, with the label to
+% the right of the loop, a taller nested activation and no reply (optional for
+% synchronous messages in UML). The fourth argument (return value) is ignored.
+\renewenvironment*{callself}[4][1]{
+  \stepcounter{seqlevel}
+  \stepcounter{callevel} % push
+  \stepcounter{callselflevel}
+
+  \path
+  (#2)+(\thecallselflevel*0.1-0.1,-\theseqlevel*\unitfactor-0.7*\unitfactor) node (sc\thecallevel) {}
+  ({sc\thecallevel}.east)+(0,-0.33*\unitfactor) node (scb\thecallevel) {};
+
+  \draw[->,>=triangle 60] ({sc\thecallevel}.east) -- ++(0.8,0)
+  node[right, yshift=-0.15cm] {#3} -- ++(0,-0.33*\unitfactor)
+  -- (scb\thecallevel);
+  \def\l\thecallevel{#1}
+  \def\f\thecallevel{#2}
+  \def\t\thecallevel{#2}
+  \tikzstyle{threadstyle}+=[instcolor#2]
+}{
+  \addtocounter{seqlevel}{\l\thecallevel}
+  \path (scb\thecallevel)+(0,-0.8*\unitfactor) node (sce\thecallevel) {};
+  \drawthread{scb\thecallevel}{sce\thecallevel}
+  \addtocounter{callevel}{-1} % pop
+  \addtocounter{callselflevel}{-1}
+}
+\usepackage{todonotes}
+\usepackage{lipsum}
+\usepackage{minted}
+\usepackage{titlesec}
+% page number bottom center on every numbered page. Main matter: running head
+% with the chapter left and a thin rule; front matter and chapter opening pages
+% (style plain): page number only
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{mainmatter}{%
+  \fancyhf{}%
+  \fancyhead[L]{\nouppercase{\leftmark}}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\usepackage{needspace} % keeps a run-in paragraph heading with the list after it
+\usepackage[export]{adjustbox}
+\usepackage{pdfpages} % binds in the "Dokumentation" sheet of the registration form
+
+\usepackage[nohyperlinks]{acronym}
+
+% headings: no hyphenation, ragged right instead of stretched lines
+\newcommand{\nohyphenheading}{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\titleformat{\section}
+{\normalfont\Large\bfseries\nohyphenheading}{\thesection}{1em}{}
+\titleformat{\subsection}
+{\normalfont\large\bfseries\nohyphenheading}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+{\normalfont\normalsize\bfseries\nohyphenheading}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[runin]
+{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titleformat{\subparagraph}[runin]
+{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+
+
+\usepackage[authoryear,round]{natbib}
+
+% Mittels [H] können Bilder genau an einer Stelle positioniert werden
+\usepackage{float}
+
+\usepackage{hhline}
+
+% package for colored text
+% black,white,green,red,blue,yellow,cyan,magenta
+\usepackage{color}
+
+% package for colored tables
+\usepackage{colortbl}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+%Paket zur Erzeugung von Anführungszeichen durch \enquote{Text}
+\usepackage[babel]{csquotes}
+
+% bewirkt das HyperLinks in der PDF nicht umrandet oder farbig sind
+\usepackage[breaklinks]{hyperref}
+% DOIs in the bibliography as links to doi.org (plainnat only provides \doi as text).
+\newcommand*{\doi}[1]{\href{https://doi.org/#1}{doi:~\nolinkurl{#1}}}
+% hidelinks: no colour and no border (colorlinks=false alone still draws a border)
+\hypersetup{hidelinks}
+
+\usepackage[english]{cleveref}
+
+%Verhindern, dass eine neue Seite für ein einzelnes Wort/Zeile verwendet wird
+\clubpenalty = 10000 % schliesst Schusterjungen aus 
+\widowpenalty = 10000 % schliesst Hurenkinder aus (keine Beleidigung, sondern wirklich ein Fachbegriff)
+
+\usepackage{lipsum}
+
+\setlength{\parindent}{0pt}
+% Extra stretch for lines that cannot be broken otherwise (long tags, URLs and
+% names in narrow columns), instead of letting them run into the margin.
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0pt}
+
+% Smaller gap before the chapter entries in the table of contents (1em in the
+% report class), so that the two-level table of contents fits on two pages.
+\makeatletter
+\patchcmd{\l@chapter}{1.0em}{0.7em}{}
+  {\PackageWarning{main}{Could not patch the chapter entries of the table of contents}}
+\makeatother
+
+\begin{document}
+    \pagestyle{plain}
+
+    \input{./chapter/titlepage}
+    % "Dokumentation" sheet of the registration form with the due date, bound in
+    % right after the title page (HSD FB Medien guide, page i). Contains personal
+    % data (date of birth, address, phone), so attachments/ is not in the repository
+    % and the sheet is only included where the file exists.
+    % laufzettel_flat.pdf is the original laufzettel.pdf with its annotations flattened.
+    \IfFileExists{attachments/laufzettel_flat.pdf}{\includepdf[pages=1]{attachments/laufzettel_flat.pdf}}{}
+    \pagenumbering{alph}
+    \cleardoublepage
+    
+    \pagenumbering{roman}
+    % Declaration at the front, after the registration form (HSD FB Medien guide)
+    \input{./chapter/declaration}
+    \newpage
+    % Two levels only, keeps the table of contents at about two pages (HSD FB Medien guide)
+    \setcounter{tocdepth}{1}
+    \tableofcontents
+
+    \cleardoublepage
+    
+    \newpage
+    \input{./chapter/abstract}
+    \newpage
+    \pagenumbering{arabic}
+    \pagestyle{mainmatter}
+    \input{./chapter/1_Introduction}
+    \newpage
+    \input{./chapter/2_Foundations}
+    \newpage
+    \input{./chapter/3_RelatedWork}
+    \newpage
+    \input{./chapter/4_Concept}
+    \newpage
+    \input{./chapter/5_Implementation}
+    \newpage
+    \input{./chapter/6_UserStudy}
+    \newpage
+    \input{./chapter/7_Discussion}
+    \newpage
+    \input{./chapter/8_Conclusion}
+    \newpage
+    \appendix
+    \input{./chapter/appendix}
+    
+    
+    \newpage
+    \input{./chapter/abbreviations}
+    \newpage
+    \include{./chapter/lists}
+
+
+\end{document}

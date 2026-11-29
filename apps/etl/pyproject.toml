@@ -1,0 +1,35 @@
+[project]
+name = "etl"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+# only what etl.load_postgres needs, so `make load-catalog` also installs on
+# machines without torch wheels (e.g. Intel Macs)
+dependencies = [
+    "numpy",
+    "pandas>=3.0.3",
+    "pgvector>=0.5.0",
+    "psycopg2-binary>=2.9.12",
+]
+
+[dependency-groups]
+# everything else the pipeline and the notebooks need; installed by default
+pipeline = [
+    "geopandas>=1.1.4",
+    "ipykernel>=7.3.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.0",
+    "osmium>=4.3.1",
+    "requests>=2.34.2",
+    "sentence-transformers>=5.6.1",
+]
+
+[tool.uv]
+default-groups = ["pipeline"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/etl"]

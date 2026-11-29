@@ -1,0 +1,47 @@
+### Prerequisite: redeem an invite in research.http first so the client holds a
+### JSESSIONID cookie. The participant is taken from the session, never the body.
+
+### Generate route - swipe-based profile, walking, Düsseldorf city center
+POST {{host}}/api/trips
+Content-Type: application/json
+
+{
+  "profileType": "SWIPE",
+  "tripConfiguration": {
+    "latitude": 51.2277,
+    "longitude": 6.7735,
+    "radiusMeters": 5000,
+    "transportMode": "FOOT",
+    "durationMinutes": 180
+  }
+}
+
+### Generate route - slider-based profile, walking, larger radius/duration
+POST {{host}}/api/trips
+Content-Type: application/json
+
+{
+  "profileType": "SLIDER",
+  "tripConfiguration": {
+    "latitude": 51.2277,
+    "longitude": 6.7735,
+    "radiusMeters": 8000,
+    "transportMode": "FOOT",
+    "durationMinutes": 240
+  }
+}
+
+### Generate route - invalid request (negative radius) -> expect 400
+POST {{host}}/api/trips
+Content-Type: application/json
+
+{
+  "profileType": "SWIPE",
+  "tripConfiguration": {
+    "latitude": 51.2277,
+    "longitude": 6.7735,
+    "radiusMeters": -100,
+    "transportMode": "CAR",
+    "durationMinutes": 60
+  }
+}

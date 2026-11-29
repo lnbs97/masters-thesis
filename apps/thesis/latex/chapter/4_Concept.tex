@@ -1,0 +1,647 @@
+\chapter{Concept}
+\label{cha:concept}
+
+To compare two forms of elicitation, the thesis needs a system in which
+everything except the elicitation is the same. This chapter describes the concept
+of such a system, from the requirements to the finished route. It first states
+the requirements and gives an overview of the system
+(\Cref{sec:system-overview}), then describes the data basis
+(\Cref{sec:data-basis}) and the semantic item vector built on it
+(\Cref{sec:item-vector}). \Crefrange{sec:user-profiling}{sec:route-optimization}
+then follow the route generation from the user profile through the candidate
+ranking to the route optimization.
+
+\section{Requirements and System Overview}
+\label{sec:system-overview}
+
+Before the individual parts are described, this section states what the
+prototype has to achieve and shows how its parts work together, from the POI
+catalog to the route.
+
+\subsection{Requirements}
+
+The system has to turn a short elicitation step into a walkable sightseeing
+route for one person. From this task follow functional requirements, which state what
+the system does, and non-functional requirements, which state the qualities and
+conditions it has to meet.
+
+\bigskip
+\needspace{5\baselineskip}
+\textbf{Functional requirements:}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{R1, one route per request.} The user states a \emph{trip
+  configuration}: a start point, a radius, a transport mode and a time budget.
+  The system returns an ordered, circular
+  route that fits the budget.
+\item
+  \textbf{R2, personalization without interaction history.} A new user has no
+  history. The profile has to be built from a single elicitation step of a few
+  minutes, not from long-term usage.
+\item
+  \textbf{R3, two elicitation approaches in one system.} The attribute-based
+  (Slider) and the item-based (Swipe) approach must produce profiles of the
+  same kind, so that everything after the profile is identical, and the study
+  compares only the elicitation.
+\item
+  \textbf{R4, a non-personalized baseline.} The same route generation has to be able to
+  produce a route without a profile, as the comparison anchor of the study.
+\end{itemize}
+
+\needspace{5\baselineskip}
+\textbf{Non-functional requirements:}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{R5, comparability and reproducibility.} For the study, the data and
+  parameters must be identical for all participants, and each generated route
+  must be explainable afterwards.
+\item
+  \textbf{R6, heterogeneous, sparse data.} The catalog must be built from open data
+  (OpenStreetMap), which is incomplete and unevenly tagged.
+\item
+  \textbf{R7, short waiting time.} The generation of a route has to stay below
+  about ten seconds, the limit up to which a user's attention stays on the
+  dialog \citep{nielsen1993}.
+\end{itemize}
+
+\subsection{Route Generation}
+
+The basis of the system is a
+catalog of points of interest (POIs), built by an offline extract, transform, load (ETL) pipeline, each with a semantic item vector, a
+popularity score and an estimated visit duration
+(\Cref{sec:data-basis,sec:item-vector}). On this catalog, the \emph{route
+generation} of \Cref{fig:concept-pipeline} turns a trip configuration (R1) and
+the input of the user into a route: Swipe and Slider both produce a user
+profile in the item vector space (\Cref{sec:user-profiling}). The POIs in the
+radius are ranked by similarity to the profile, or by popularity for the
+baseline (\Cref{sec:candidate-ranking}), and a diversified pool of the best
+candidates goes into a solver that selects and orders the stops within the time
+budget (\Cref{sec:route-optimization}). Each route is stored with a trace of
+these stages, from the profile over the ranked candidates and the pool to the
+stops, so that it can be explained afterwards (R5,
+\Cref{sec:slice-route-generation}).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{figures/concept_pipeline}}
+    \caption[Route generation from the preference elicitation to the route]{Route generation from the preference elicitation to the route.}
+    \label{fig:concept-pipeline}
+\end{figure}
+
+The central design decision is that \textbf{all personalization happens in one
+shared vector space}. Since the profile is always an item vector, regardless of
+how it was elicited, ranking and routing do not know which approach produced it
+(R3). \Cref{tab:conditions} lists the three conditions of the study.
+
+\needspace{12\baselineskip} % keep the short table on one page
+\begin{longtable}{@{}P{0.17}P{0.25}P{0.34}P{0.24}@{}}
+\caption[Conditions of the route generation in the study]{The three conditions of the route generation in the study.}\label{tab:conditions}\tabularnewline
+\toprule
+Condition & Elicitation & Profile & Ranking score \\
+\midrule
+\endfirsthead
+\toprule
+Condition & Elicitation & Profile & Ranking score \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Baseline & none & none & popularity \\
+\midrule[0.25pt]
+Swipe & like/dislike on 30 POI cards & Rocchio over liked/disliked item vectors & cosine similarity \\
+\midrule[0.25pt]
+Slider & 8 category sliders & weighted sum of category prototypes & cosine similarity \\
+\end{longtable}
+
+The recommender is content-based, because R2 rules out collaborative filtering,
+which needs the interaction history of many users (\Cref{sec:rs-tourism}). A
+content-based approach, in contrast, needs only the description of the POIs and
+a few statements of the user, and both elicitation approaches can end in a
+profile in the same item space (R3).
+
+\section{Data Basis and Integration Strategy}
+\label{sec:data-basis}
+
+The quality of every route depends on the POIs it can choose from. This section
+therefore describes where the POIs come from and how the raw data becomes a
+catalog.
+
+\subsection{Sources and Their Linkage}
+
+The catalog is built from open data. Commercial place services such as Google
+Places offer richer data, for example ratings and opening hours, but their
+terms of service prohibit storing and caching the content beyond narrow
+exceptions, creating content based on it, and showing it on a non-Google map
+\citep[Section~3.2.3]{google2026a}. The approach, however, needs exactly that: a catalog
+that is stored, from which the item vectors are computed offline, and that is
+shown on a map based on OSM. Open data also keeps the approach reproducible and
+transferable to other cities (R6).
+
+Since no single open source provides everything the system needs for a POI, several sources
+have to be combined, which is also seen as a large potential in POI recommendation research \citep[p.~29]{wang2025}. The catalog combines four sources, with Wikidata as the link
+between them (\Cref{fig:source-linkage}):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{OpenStreetMap (OSM)} \citep{haklay2008, openstreetmapfoundation2026}
+  provides identity, position and geometry of almost every place, described by
+  key-value tags. An object can carry a \texttt{wikidata} tag with the ID of a
+  Wikidata entity.
+\item
+  \textbf{Wikidata} \citep{vrandecic2014, wikimediafoundation2026} links the
+  entity to its articles in the Wikipedia language editions (sitelinks) and to
+  an image. The number of sitelinks indicates how widely known it is.
+\item
+  \textbf{Wikipedia} provides the descriptive text from the German article,
+  which every POI of the catalog has. Pageviews and article length are a further
+  proxy for how well known a place is.
+\item
+  \textbf{Wikimedia Commons} hosts the photo of a place together with its
+  license and author. If the Wikidata entity has no image, a photo from the
+  Wikipedia article is used.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \input{figures/source_linkage}
+    \caption[Linkage of the data sources]{Linkage of the data sources, with the Rheinturm as example. The notes state what the ETL pipeline uses each source for.}
+    \label{fig:source-linkage}
+\end{figure}
+
+Only through its \texttt{wikidata} tag does an OSM object reach the other three
+sources.
+
+\subsection{The Wikidata Tag as Selection Criterion}
+
+The \texttt{wikidata} tag is the \textbf{join key} of the catalog: only OSM
+objects with a \texttt{wikidata} tag are included in the catalog. The Swipesight app (\Cref{sec:motivation}) takes
+another way: it selects its places from OSM alone with a list of attraction
+tags. For an app that only shows nearby places this is enough, but the
+resulting data do not suffice for a content-based recommender and its
+interface, for three reasons: OSM tags describe a place too coarsely, a tag
+list does not find the sights, and OSM provides no photos and texts for the
+interface. The \texttt{wikidata} tag addresses all three and acts as a
+relevance filter, at the price of missing places without a Wikidata entity.
+
+\paragraph{OSM tags describe a place too coarsely.} Tags state what kind of object a
+place is, but not what makes it worth a visit. Little Tokyo, the Japanese quarter of
+Düsseldorf and a popular destination for visitors, has \texttt{place=neighbourhood} as its only descriptive tag. The
+Rheinturm is tagged as \texttt{man\_made=communications\_tower} and
+\texttt{tourism=viewpoint}, but no tag says that it is the landmark of the city.
+An item vector built from tags alone would therefore place it next to any radio
+mast with a viewing platform, and a free-text \texttt{description} tag that
+could fill this gap is rare
+(\Cref{tab:osm-tags}). The Wikipedia text, in contrast, covers history, style and
+meaning of a place and is the basis of the item vector (\Cref{sec:item-vector}).
+
+\paragraph{A tag list does not find the sights.} \Cref{tab:osm-tags} compares two
+ways to select POIs from the OSM extract of the study area (5 km around
+Düsseldorf central station): an operational list of attraction tags such as
+\texttt{tourism=museum} or \texttt{historic=castle} (\Cref{app:etl}), and the
+\texttt{wikidata} tag. In both columns, types that are not a place to visit,
+such as districts and railway lines, are already removed by a tag-based
+exclusion list, as in the ETL pipeline (\Cref{app:etl}).
+
+\begin{longtable}{@{}P{0.46}P{0.27}P{0.27}@{}}
+\caption[Two ways to select POIs from the OSM extract]{Comparison of two ways to select POIs from the OSM extract of the study area.}\label{tab:osm-tags}\tabularnewline
+\toprule
+OSM objects & Attraction tag list & \texttt{wikidata} tag \\
+\midrule
+\endfirsthead
+\toprule
+OSM objects & Attraction tag list & \texttt{wikidata} tag \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+selected & 3,328 & 1,729 \\*
+with a \texttt{name} & 2,064 (62.0\%) & 1,626 (94.0\%) \\*
+with a \texttt{description} tag & 112 (3.4\%) & 33 (1.9\%) \\*
+with a Wikipedia article & 184 (5.5\%) & 671 (38.8\%) \\*
+\end{longtable}
+
+The tag list selects many places without a Wikipedia text, such as cafes, bars
+and churches: more than a third of all selected objects have no name, and only
+5.5\% lead to a Wikipedia article.
+At the same time it misses places that are worth a visit but tagged
+unexpectedly, such as the Rhine (\texttt{waterway=river}) or the Burgplatz
+(\texttt{highway=pedestrian}): 1,538 of the 1,729 objects with a
+\texttt{wikidata} tag carry no attraction tag. The list of map features in the
+OSM wiki documents several hundred keys and values \citep{openstreetmapwikicontributors2026},
+and each of them says what an object is, not whether it is worth a visit. Rules
+that exclude tags therefore fail in the same way: a rule that drops
+communications towers also drops the Rheinturm, and the same holds for
+stations, hospitals or schools of historic or architectural value.
+The ETL pipeline therefore excludes tags only for objects that are not a place to
+visit at all, such as administrative boundaries, districts, transport routes and
+railway lines, private objects, and small markers such as plaques
+and boundary stones, which are not visited as sights in their own right
+(\Cref{app:etl}).
+
+\paragraph{OSM provides no photos and texts for the interface.} The swipe cards
+show a photo, the name and a short description of each POI, and the route screen
+shows the stops in the same way (\Cref{sec:slice-swipe,sec:slice-route-generation}).
+A user can judge a place only from what the card shows, so photo and text matter
+for the experience as much as for the elicitation. OSM itself hosts no photos,
+and a \texttt{description} tag is rare (\Cref{tab:osm-tags}). Through the
+Wikidata entity, every POI in the catalog has a Wikipedia text and a
+photo from Wikimedia Commons (\Cref{fig:source-linkage}).
+
+\paragraph{Wikidata acts as a relevance filter.} Not every place has a Wikidata
+entity, mostly those that someone found notable. In the extract, none of 325
+cafes, one of 770 restaurants, 28 of 180 hotels and 31 of 289 artworks carry a
+\texttt{wikidata} tag, but 66 of 120 places of worship do. Unlike a tag list, this filter decides
+per object rather than per tag type: a communications tower with its own Wikipedia article enters
+the catalog, an ordinary one does not. Whether a place that entered is actually
+worth a visit is then decided by the tourism score (\Cref{fig:etl-pipeline}).
+The price of this filter is that places without a Wikidata entity are missing,
+however interesting they are locally. This affects gastronomy almost completely,
+although many tourists also want to visit cafes and restaurants
+(\Cref{sec:limitations}).
+
+\subsection{Stages of the ETL Pipeline}
+
+\Cref{fig:etl-pipeline} shows the stages that turn the extract into the catalog.
+First, separate OSM objects that describe the same place, for example a museum
+as an institution and the building it is housed in, are merged by their
+Wikidata ID. Two scores are then computed per POI: the \emph{popularity score} combines the
+percentile ranks of pageviews, sitelinks, article length and a prior from the OSM
+tag, and the \emph{tourism score} multiplies it with a sightseeing relevance per
+tag type, which filters out places that are well known but not worth a visit,
+such as the headquarters of a company. The visit duration is estimated per tag
+type (for example museum 90 min, viewpoint 15 min, artwork 5 min). The weights
+and the threshold were calibrated by hand (\Cref{app:etl}).
+
+\begin{figure}[H]
+    \centering
+    \input{figures/etl_pipeline}
+    \caption[Stages of the ETL pipeline with the number of POIs]{Stages of the ETL pipeline with the number of POIs for the study area.}
+    \label{fig:etl-pipeline}
+\end{figure}
+
+The resulting catalog contains 311 POIs, of which the 306 within the radius of
+the study are the candidates of the route generation. Their categories (the highest-scoring category prototype per POI,
+\Cref{sec:user-profiling}) are uneven: architecture 83, religion 65, history 56,
+art 37, urban life 33, and only 11 each for gastronomy and nature and 10 for
+leisure. The distribution thus reflects the categories that Wikipedia covers well
+for a city.
+
+Whether the catalog contains the places a tourist would expect was checked
+informally against the top sights of travel websites, and with extracts for
+Cologne and Bonn, whether the pipeline works beyond Düsseldorf (\Cref{app:etl}).
+Of the listed sights within the radius, the catalog contains 10 of 14 for
+Düsseldorf, 8 of 10 for Cologne and 18 of 19 for Bonn. Most of the missing ones
+are areas, such as the old towns and the Rhine promenade, whose individual sights
+are in the catalog.
+
+\section{Semantic Item Vector}
+\label{sec:item-vector}
+
+With the catalog in place, each POI needs a representation that a
+content-based recommender can compare with a profile. This section thus answers
+SQ2, how a semantic item vector can be constructed from heterogeneous OSM data
+and the open data linked to it, and builds on the text embeddings and the cosine
+similarity from \Cref{sec:item-representation}.
+
+\subsection{Construction}
+
+The original idea was to map OSM tags to vector dimensions. The tag analysis
+(\Cref{sec:data-basis}), however, shows that the tags carry too little
+information, so the text from which the item vector of a POI is computed is instead the lead paragraph of its Wikipedia article,
+fetched via the \texttt{wikidata} tag. This paragraph describes what the place is and
+why it matters, which is exactly the information a tourist preference refers
+to.
+
+The text is embedded with \texttt{Qwen3-Embedding-0.6B} \citep{zhang2025}, a
+multilingual model with 1024 dimensions that understands German, runs on a
+consumer graphics processing unit (GPU) and has open weights. It was chosen among four candidates that
+support German according to the Massive Text Embedding Benchmark
+\citep{muennighoff2023, huggingface2026}, by an informal inspection of the
+category scores on a sample of POIs (\Cref{app:etl}).
+
+The embedding is the \emph{item vector} of the POI, and the user profiles of
+both elicitation approaches (\Cref{sec:user-profiling}) live in the same space. Popularity is kept outside the
+vector, so that fame does not distort the semantic comparison; it is the ranking
+score of the baseline and is used to build the swipe deck. In addition, each POI
+gets an 8-dimensional category vector by comparing its item vector with the
+category prototypes (\Cref{sec:user-profiling}), which is used only for
+interpretation.
+
+\subsection{Plausibility Check}
+
+An item vector is useful for the recommender only if POIs of the same kind lie
+close together. There is no labeled ground truth of similar POIs to measure
+this, so the check is qualitative: for three well-known POIs of different kinds,
+an art museum, a boulevard and a landmark, the nearest neighbors in the item
+vector space should be related places (\Cref{tab:nearest-neighbors}).
+
+\begin{longtable}{@{}P{0.25}P{0.75}@{}}
+\caption[Nearest neighbors of three example POIs]{Nearest neighbors of three example POIs in the item vector space, with the cosine similarity in brackets.}\label{tab:nearest-neighbors}\tabularnewline
+\toprule
+POI & Nearest neighbors \\
+\midrule
+\endfirsthead
+\toprule
+POI & Nearest neighbors \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+K20 -- Kunstsammlung NRW & Museum Kunstpalast (0.69), Kunstverein für die Rheinlande und Westfalen (0.62), Kunstakademie Düsseldorf (0.58), NRW-Forum (0.58), Galerie Schmela (0.57) \\
+\midrule[0.25pt]
+Königsallee & Kögraben (0.65), Kaiserswerther Straße (0.62), Kö-Bogen II (0.57), Kasernenstraße (0.57), Graf-Adolf-Straße (0.53) \\
+\midrule[0.25pt]
+Rheinturm & Rheinterrasse (0.65), Rheinkirmes (0.54), Schlossturm (0.51), Schifffahrtsmuseum (0.50), Johanneskirche (0.50) \\
+\end{longtable}
+
+All five neighbors of the K20 are art institutions: a museum, an exhibition
+hall, the art association, the art academy and a gallery. The neighbors of the
+Königsallee are three other large inner-city streets and two places that belong
+to the Königsallee itself: the Kögraben, the water that divides the boulevard,
+and the Kö-Bogen II near its northern end. For a museum and a street, the vector
+thus finds places of the same kind.
+
+The neighbors of the Rheinturm are not other viewpoints, but four of the five
+lie on the bank of the Rhine, like the Rheinturm itself. The fifth, the
+Johanneskirche, is the largest Protestant church of the city, and its lead
+paragraph mentions an 87.5-meter tower, which probably explains the similarity.
+The vector thus groups places by what their texts are about, here the riverside
+and a tall tower, and not only by their type, which can also be a meaningful
+similarity for a tourist.
+
+The similarities between POIs fall into a narrow range: although the cosine
+similarity can range from $-1$ to 1, the mean over all pairs is 0.38, and 90\%
+of the pairs lie between 0.23 and 0.54. As a consequence, a well-fitting and a poorly
+fitting POI differ little in their raw similarity to a profile, which is why,
+before they are used as scores, the similarities are min-max normalized over the candidates, so
+that the best candidate gets 1 and the worst 0 (\Cref{sec:candidate-ranking}).
+
+\section{User Profiling}
+\label{sec:user-profiling}
+
+The item space is where both elicitation approaches have to end. This section
+defines how they get there, and how the baseline does without a profile. Swipe
+is the item-based form of \Cref{sec:preference-elicitation}, because the user
+rates concrete POIs, whereas Slider is the attribute-based form, because the
+user weights predefined categories. To build their profiles, they use the
+Rocchio procedure and category prototypes (\Cref{sec:profile-construction}).
+
+\subsection{Swipe: Item-Based}
+
+The user sees a deck of POI cards (photo, name, short description) and decides
+for each card: like or dislike. The cards come one at a time, a progress counter
+shows the position in the deck, and a decision is final. Over the item vectors of the swiped POIs, the
+profile is
+
+\[\mathrm{profile} = \mathrm{normalize}\bigl(\beta \cdot \mathrm{mean}(\mathrm{liked}) - \gamma \cdot \mathrm{mean}(\mathrm{disliked})\bigr)\]
+
+This is the Rocchio formula (\Cref{eq:rocchio}) with $\beta = 1$ and
+$\gamma = 0.5$. Dislikes thus count half as much as likes, as is usual in relevance feedback,
+where positive feedback has proven much more valuable than negative feedback
+\citep[p.~183]{manning2009}.
+
+The deck is the same for all participants (R5): 30 POIs of the study area,
+selected by MMR (\Cref{eq:mmr}) with popularity as the relevance and
+$\lambda = 0.6$. Popularity serves as relevance because a well-known place can be judged
+from photo, name and a short description, whereas a swipe on an obscure place
+would be close to a guess. The similarity term lowers the value of places that resemble a
+card already in the deck, so that each swipe carries information about a
+different kind of place.
+
+\subsection{Slider: Attribute-Based}
+
+The user rates eight categories (nature, art, history, architecture, religion,
+leisure, gastronomy, urban life) with a slider each. All eight sliders are on
+one screen and range from 0 to 100. All sliders start at 0, which means
+that the category is not part of the profile. The user can change them until
+confirming, and at least one slider has to be above 0. While the sliders refer to
+categories, the profile has to be a vector in the item space, where the POIs
+are. Each category is therefore represented by a \textbf{category prototype}
+(\Cref{sec:profile-construction}). For each category, three to five short sentences
+that describe typical places were written by hand, for nature for example ``A
+park with old trees and green areas'' (translated from German). The sentences
+are embedded with the same model as the POIs, and the prototype is the mean of
+their embeddings (\Cref{fig:category-prototype}). A POI whose item vector lies
+close to a prototype is thus a typical place of that category.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/category_prototype}
+    \caption[Construction of a category prototype]{Construction of a category
+    prototype, sketched in two dimensions; the positions are illustrative. The
+    example sentences of a category are embedded, and the prototype is the mean
+    of their vectors.}
+    \label{fig:category-prototype}
+\end{figure}
+
+From the prototypes and the slider values, the profile is
+
+\[\mathrm{profile} = \mathrm{normalize}\Bigl(\sum_{c} \mathrm{slider}_c \cdot \mathrm{normalize}(\mathrm{prototype}_c)\Bigr)\]
+
+Swipe thus lets the data define the profile, as the user points at examples,
+while Slider lets the user define it in the vocabulary of the eight categories.
+\Cref{fig:profile-construction} shows both constructions: they start from
+different inputs but end in the same item space, so the rest of the route generation
+treats both profiles alike. In neither approach does the user see the effect of
+the input before the route is generated.
+
+\begin{figure}[H]
+    \centering
+    \subfigure[Swipe]{\input{figures/profile_swipe}}\hfill
+    \subfigure[Slider]{\input{figures/profile_slider}}
+    \caption[Construction of the profile in the item space]{Construction of the
+    profile in the item space, sketched in two dimensions with the normalized
+    vectors on the unit circle; the item vectors have 1024 dimensions, and the
+    positions and values are illustrative. (a) $\bar{v}_{+}$ and $\bar{v}_{-}$ are the means
+    of the liked and disliked item vectors; the profile points in the direction of
+    $\bar{v}_{+} - \gamma\,\bar{v}_{-}$. (b) The numbers are the slider values;
+    the five other sliders are at 0. In both cases the normalization puts the
+    profile back on the unit circle.}
+    \label{fig:profile-construction}
+\end{figure}
+
+\subsection{Baseline}
+
+The baseline uses no profile and ranks the candidates by popularity, as a generic
+``top sights'' list would. In this way, it shows how much the personalized routes add over a
+route that is the same for everyone. Popularity is also a common baseline in the
+evaluation of recommender systems \citep[p.~949]{ricci2022}.
+
+\section{Candidate Ranking}
+\label{sec:candidate-ranking}
+
+A profile alone does not yet say which POIs the solver should consider. This
+section describes how it becomes a ranked pool of candidate POIs, with cosine
+similarity for the relevance and MMR for the diversity
+(\Cref{sec:ranking-diversity}).
+
+The candidates are all POIs within the radius of the start point (306 in the
+study). For Swipe and Slider, the score of a candidate is the cosine similarity of
+its item vector to the profile, for the baseline its popularity. Both are min-max
+normalized over the candidates to the range 0 to 1.
+
+The ranked candidates are reduced to a pool of 50 POIs with MMR
+(\Cref{eq:mmr}), with the normalized score as the relevance and the cosine
+similarity of the item vectors as the similarity. The pool is built one POI at
+a time: a candidate gains from a high score and loses the more it resembles a
+POI already in the pool. With $\lambda = 0.7$, the score stays dominant, and
+near-duplicates are discounted. \Cref{fig:mmr-example} shows this
+for five candidates and a pool of three. At the same time, the pool size bounds the optimization problem, which is
+NP-hard (\Cref{sec:ttdp}), so that the solver can work within its time limit of
+5 seconds (R7). Since the MMR step works on the item vectors in all three
+conditions, it does not bias their comparison.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/mmr_example}
+    \caption[Example of the MMR selection]{Example of the MMR selection for five
+    candidates and a pool of three, with $\lambda = 0.7$. The values on the right
+    are the MMR values at the step in which a POI is selected; the dashed line marks
+    the size of the pool (50 in the prototype). Church~2 drops from second to fourth
+    place: after Church~1, its MMR value is only
+    $0.7 \cdot 0.90 - 0.3 \cdot 0.90 = 0.36$, since the two are very similar.}
+    \label{fig:mmr-example}
+\end{figure}
+
+A pool ranked by similarity alone would consist of near-duplicates of what the
+profile describes, a problem known as the over-specialization of content-based
+recommenders \citep[p.~79]{lops2011}. There are two reasons against such a pool
+here. First, the
+profile rests on little input (30 ratings or eight sliders), so a focus on one
+category may stand for a broader interest, for example in historic buildings rather than in churches alone.
+Second, a route is visited as a whole: each further near-duplicate adds little
+to it, and recommendations of low diversity can disappoint users
+\citep[p.~159]{pu2011}. MMR, however, does not remove the focus of a profile;
+it only discounts near-duplicates. For a profile focused on one category, the
+highest-scoring candidates come largely from that category; MMR adds POIs from neighboring categories, while
+the focus category keeps the largest share of the pool. For the baseline, the
+effect is small, because popular POIs are already spread over the categories.
+
+\section{Route Optimization}
+\label{sec:route-optimization}
+
+The last step builds the route from the pool. It decides which POIs are
+visited and in which order, so that the route fits the time budget, which makes
+it an OP (\Cref{sec:op}) with visit durations, as in time-budgeted TTDP formulations \citep[p.~1780]{lim2015}. Because the OP is NP-hard and the route has to be
+ready within seconds, an exact solver is ruled out, and the prototype uses a
+heuristic (\Cref{sec:solution-methods}). Instead of implementing one of the
+metaheuristics of the TTDP literature itself, such as the GLS of
+\citet{souffriau2008}, it uses Google OR-Tools \citep{google2026}, an
+open-source suite for combinatorial optimization. Its routing library already
+provides construction heuristics, GLS, a time limit, and optional locations with
+penalties, which is what the OP needs. Since the solver is not a subject of the
+comparison and all three conditions share it, a ready and tested solver keeps
+the effort on the elicitation. \citet{qomariyah2021} also use OR-Tools in a trip
+planner, there to order POIs chosen beforehand.
+
+\subsection{Modeling the Route in OR-Tools}
+
+OR-Tools describes a routing problem as a vehicle that starts at a depot, visits
+locations and returns (\Cref{sec:routing-problems}). In its default behavior,
+every location must be visited, and the solver minimizes the sum of the arc
+costs, as in the TSP. This default does not fit the trip design problem, in
+which a tourist can only visit a subset of the locations within the available
+time. The prototype therefore changes the default in two places: a
+\emph{dimension} accumulates the elapsed time and bounds it by the time budget,
+including the way back to the start point, and every POI is declared an
+\emph{optional location}, which the solver may skip at the cost of a
+\emph{penalty}. Only with both changes does the solver choose which locations to
+visit, instead of looking for a route through all of them.
+\Cref{tab:route-decisions} lists the remaining settings.
+
+\begin{longtable}{@{}P{0.25}P{0.75}@{}}
+\caption[Settings of the route optimization]{Settings of the route optimization.}\label{tab:route-decisions}\tabularnewline
+\toprule
+Aspect & Choice in the prototype \\
+\midrule
+\endfirsthead
+\toprule
+Aspect & Choice in the prototype \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Locations & the start point (depot) and the 50 POIs of the MMR pool (\Cref{sec:candidate-ranking}) \\
+\midrule[0.25pt]
+Route shape & one route (one vehicle in OR-Tools), start and end at the start point (circular route) \\
+\midrule[0.25pt]
+Travel times & from the routing engine Open Source Routing Machine (OSRM) \citep{luxen2011} on the OSM road network, as a directed travel time matrix, one instance per transport mode (foot, bicycle, car) \\
+\midrule[0.25pt]
+Cost of an arc & travel time plus the visit duration at the target \\
+\midrule[0.25pt]
+Penalty for skipping & normalized score of the POI times a scale (\Cref{sec:penalty-scale}) \\
+\midrule[0.25pt]
+Search & path cheapest arc builds a first route, GLS improves it until a time limit of 5 seconds (\Cref{sec:solution-methods}), without a guarantee of the best route \\
+\end{longtable}
+
+The model knows no opening hours and has no diversity term.
+
+\subsection{Penalty and Visit Decision}
+\label{sec:penalty-scale}
+
+Every visit costs time, so the solver needs a reason to visit a POI at all. This
+reason is the penalty. The \textbf{score} of a POI is its ranking score, min-max
+normalized over the 50 POIs of the pool to the range 0 to 1. The
+\textbf{penalty} is the cost the solver pays if it does \emph{not} visit a POI:
+\begin{equation}
+    \text{penalty} = \text{score} \times \text{scale},
+    \label{eq:penalty}
+\end{equation}
+where the \textbf{scale} in seconds states how much time a perfect match is
+worth. It converts the unitless score into a time, so that the solver can
+minimize a single sum: the travel time, the visit durations and the penalties of
+all skipped POIs.
+
+For a single POI, this gives a simple rule. Visiting it removes its penalty from
+the sum but adds the time it costs, that is, the detour to reach it plus its
+visit duration. The solver therefore visits a POI if its penalty is larger than
+its detour plus visit duration, and if the route with it still fits into the
+time budget.
+
+\Cref{fig:route-penalty-example} shows this decision for three POIs. The longest
+visit is the 90 minutes of a museum, so the scale is 180 minutes
+(\Cref{sec:scale}). A perfectly matching museum (score 1.0) has a penalty of 180
+minutes, more than its detour and visit, so it is visited. A second museum with
+a score of 0.2 is skipped, although it would fit into the time budget, while a
+viewpoint with the same score is visited because it takes little time. The
+example considers each POI on its own; how POIs compete for the time budget is
+discussed in \Cref{sec:limitations}.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/route_penalty_example}
+    \caption[Example of the visit decision]{Example of the visit decision with a
+    scale of 180 minutes and a time budget of 240 minutes. The numbers in the
+    circles are the normalized scores, the penalty follows \Cref{eq:penalty}, the
+    detour is the extra travel time the POI adds to the route, and all times are
+    in minutes. Unlike in the OP (\Cref{fig:op-example}), Museum~2 is skipped
+    although the route with it would still fit into the budget.}
+    \label{fig:route-penalty-example}
+\end{figure}
+
+The visit duration thus plays two roles. As usual in the TTDP, it uses up the
+time budget and limits how many POIs fit \citep[p.~1780]{lim2015}. In addition,
+it is a cost that the penalty has to outweigh, so a POI with a long visit needs a
+high score. Since leaving out as few penalties as possible is the same as
+collecting as many as possible, the model is, in the terms of
+\Cref{sec:routing-problems}, a profitable tour problem, which trades profit
+against cost, with the time budget of the OP as an additional constraint. In
+practice, the routes nevertheless use almost the whole budget.
+
+\subsection{Choice of the Scale}
+\label{sec:scale}
+
+The scale is twice the longest visit duration in the pool, so that a perfect
+match outweighs even the longest single visit, with room for a detour. The scale
+depends on the visit durations and not on the time budget, because the penalty
+has to outweigh the time a POI costs. The factor 2 was found during
+development: a larger scale let every POI with a positive score into the route,
+as in the classical OP, and a smaller one made even perfect matches not worth
+their visit. In the example of \Cref{fig:route-penalty-example}, a scale of 90
+minutes would make even the perfect museum not worth its visit, since its
+penalty of 90 minutes would not cover its detour and visit of 110 minutes.

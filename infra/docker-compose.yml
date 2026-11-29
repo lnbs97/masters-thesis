@@ -1,0 +1,57 @@
+name: swipesight-thesis
+services:
+  postgis:
+    build: ./postgis
+    environment:
+      POSTGRES_DB: swipesight-thesis
+      POSTGRES_USER: swipesight-thesis
+      POSTGRES_PASSWORD: swipesight-thesis
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql
+
+  osrm-car:
+    build: ./osrm
+    environment:
+      OSRM_PROFILE: car
+    ports:
+      - "5100:5000"
+    volumes:
+      - osrm_car_data:/data
+
+  osrm-foot:
+    build: ./osrm
+    environment:
+      OSRM_PROFILE: foot
+    ports:
+      - "5101:5000"
+    volumes:
+      - osrm_foot_data:/data
+
+  osrm-bicycle:
+    build: ./osrm
+    environment:
+      OSRM_PROFILE: bicycle
+    ports:
+      - "5102:5000"
+    volumes:
+      - osrm_bicycle_data:/data
+
+  # Remote study sessions only: `docker compose --profile study up caddy`
+  caddy:
+    image: caddy:2
+    profiles: [study]
+    ports:
+      - "8081:8081"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../apps/web/dist:/srv/web:ro
+
+volumes:
+  postgis_data:
+  osrm_car_data:
+  osrm_foot_data:
+  osrm_bicycle_data:

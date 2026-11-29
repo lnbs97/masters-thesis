@@ -1,0 +1,7 @@
+/* The swipe deck's fly-off animation deliberately moves a card past the
+   viewport edge; clip it there instead of letting it grow the document and
+   produce a horizontal scrollbar. */
+html,
+body {
+  overflow-x: hidden;
+}

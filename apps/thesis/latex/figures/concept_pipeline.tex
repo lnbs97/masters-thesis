@@ -1,0 +1,50 @@
+% UML activity diagram of the pipeline (Section "Requirements and System Overview").
+% Drawn at its natural size (no \resizebox), so that all text is printed at \footnotesize.
+% Needs: the UML styles and TikZ libraries from main.tex.
+\begin{tikzpicture}[
+    a/.style={umlaction, text width=2.3cm, execute at begin node={\hyphenpenalty=10000\relax}},
+    every node/.append style={font=\footnotesize},
+    umlguard/.append style={font=\footnotesize}]
+% elicitation, different per condition
+\node[umlinitial] (start) at (0,0) {};
+\node[umldecision] (cond) at (0.8,0) {};
+\node[a] (cards)   at (4.0,2.0)  {Rate 30 POI cards};
+\node[a] (rocchio) at (7.3,2.0)  {Compute Rocchio profile};
+\node[a] (sliders) at (4.0,0)    {Set 8 category sliders};
+\node[a] (proto)   at (7.3,0)    {Weight category prototypes};
+\node[a] (pop)     at (5.65,-2.2) {Take popularity as score};
+\node[umldecision] (m1) at (9.3,1.0) {};
+\node[umlobject] (profile) at (11.3,1.0) {User profile\\{}[item space]};
+\node[umldecision] (m2) at (11.3,-2.2) {};
+\node[umlobject] (popscore) at (8.9,-2.2) {Popularity\\{}[per POI]};
+
+% shared part, from right to left
+\node[a] (rank) at (11.3,-4.3) {Rank candidates in the radius};
+\node[a] (mmr)  at (7.7,-4.3)  {Reduce to a pool of 50 with MMR};
+\node[a, text width=2.6cm] (opt)  at (4.0,-4.3)  {Select and order the stops with OR-Tools};
+\node[umlobject] (route) at (0.8,-4.3) {Route};
+\node[umlfinal] (end) at (0.8,-5.8) {};
+\node[umlobject] (catalog) at (13.9,-4.3) {POI\\catalog};
+\node[umlobject] (config) at (4.0,-6.4) {Trip configuration};
+
+\draw[umlflow] (start) -- (cond);
+\draw[umlflow] (cond) |- node[umlguard, pos=0.5, anchor=south west, yshift=1pt] {[swipe]} (cards);
+\draw[umlflow] (cond) -- node[umlguard, pos=0.08, anchor=south west, yshift=1pt] {[slider]} (sliders);
+\draw[umlflow] (cond) |- node[umlguard, pos=0.5, anchor=north west, yshift=-1pt] {[baseline]} (pop);
+\draw[umlflow] (cards) -- (rocchio);
+\draw[umlflow] (sliders) -- (proto);
+\draw[umlflow] (rocchio) -| (m1);
+\draw[umlflow] (proto) -| (m1);
+\draw[umlflow] (m1) -- (profile);
+\draw[umlflow] (profile) -- (m2);
+\draw[umlflow] (pop) -- (popscore);
+\draw[umlflow] (popscore) -- (m2);
+\draw[umlflow] (m2) -- (rank);
+\draw[umlflow] (rank) -- (mmr);
+\draw[umlflow] (mmr) -- (opt);
+\draw[umlflow] (opt) -- (route);
+\draw[umlflow] (route) -- (end);
+\draw[umlflow] (catalog) -- (rank);
+\draw[umlflow] (config) -- (opt);
+\draw[umlflow] (config) -| (rank);
+\end{tikzpicture}

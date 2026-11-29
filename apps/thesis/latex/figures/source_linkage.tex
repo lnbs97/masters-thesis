@@ -1,0 +1,60 @@
+% UML object diagram of the linkage between the data sources, with the Rheinturm
+% as example (Section "Sources and Their Linkage"). Values from the ETL run of
+% the study area. Drawn at its natural size (no \resizebox).
+% Needs: the UML styles and TikZ libraries from main.tex.
+\begin{tikzpicture}[
+    obj/.style={rectangle split, rectangle split parts=2, draw, fill=white,
+      text width=4.7cm, align=left, font=\footnotesize, inner sep=4pt, anchor=north,
+      rectangle split part align={center, left}},
+    link/.style={-{Straight Barb[length=1.6mm, width=2.8mm]}, thick},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center},
+    every node/.append style={font=\footnotesize}]
+\newcommand{\objname}[1]{\underline{#1}}
+\newcommand{\attr}[2]{{\scriptsize\texttt{#1} = #2}}
+
+\node[obj] (osm) at (0,0) {%
+  \objname{way 161648930 : OSM object}
+  \nodepart{two}
+  \attr{name}{``Rheinturm''}\\
+  \attr{man\_made}{\texttt{communications\_tower}}\\
+  \attr{tourism}{\texttt{viewpoint}}\\
+  \attr{wikidata}{\texttt{Q679491}}\\
+  \attr{geometry}{polygon}};
+
+\node[obj] (wd) at (7.6,0) {%
+  \objname{Q679491 : Wikidata entity}
+  \nodepart{two}
+  \attr{label}{``Rheinturm''}\\
+  \attr{sitelinks}{17}\\
+  \attr{image}{\texttt{Rheinturm\_-\_Gesamt....jpg}}};
+
+\node[obj] (cm) at (0,-4.2) {%
+  \objname{: Wikimedia Commons file}
+  \nodepart{two}
+  \attr{file}{\texttt{Rheinturm\_-\_Gesamt\-ansicht\_vom\_Medienhafen.jpg}}\\
+  \attr{license}{FAL}\\
+  \attr{author}{Taxiarchos228}};
+
+\node[obj] (wp) at (7.6,-4.2) {%
+  \objname{Rheinturm : Wikipedia article}
+  \nodepart{two}
+  \attr{language}{de}\\
+  \attr{lead}{657 characters}\\
+  \attr{pageviews}{28,720 (12 months)}\\
+  \attr{length}{40,038 bytes}};
+
+\draw[link] ([yshift=-0.45cm]osm.north east) -- node[lbl, above=1pt] {\texttt{wikidata} tag} ([yshift=-0.45cm]wd.north west);
+\draw[link] (wd.south) -- node[lbl, right=2pt] {sitelink\\(de, else en)} (wp.north);
+\draw[link] (wd.south west) -- node[lbl, sloped, above=1pt] {image (P18)} ([yshift=-0.2cm]cm.north east);
+\draw[link] ([yshift=-0.45cm]wp.north west) -- node[lbl, below=2pt] {image in the\\article (fallback)} ([yshift=-0.45cm]cm.north east);
+
+% what the pipeline uses each source for
+\node[umlnote, anchor=south] (nosm) at ($(osm.north)+(0,0.5)$) {position, type $\rightarrow$ route, visit duration};
+\node[umlnote, anchor=south] (nwd) at ($(wd.north)+(0,0.5)$) {sitelinks $\rightarrow$ popularity score};
+\node[umlnote, anchor=north] (ncm) at ($(cm.south)+(0,-0.5)$) {photo $\rightarrow$ swipe card};
+\node[umlnote, anchor=north] (nwp) at ($(wp.south)+(0,-0.5)$) {lead paragraph $\rightarrow$ item vector\\pageviews, length $\rightarrow$ popularity score};
+\draw[dashed] (nosm) -- (osm);
+\draw[dashed] (nwd) -- (wd);
+\draw[dashed] (ncm) -- (cm);
+\draw[dashed] (nwp) -- (wp);
+\end{tikzpicture}

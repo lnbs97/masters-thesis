@@ -1,0 +1,23 @@
+% Family of routing problems (Section "Routing Problems").
+\begin{tikzpicture}[
+  prob/.style={rectangle, rounded corners=2pt, draw, align=center, font=\footnotesize,
+    inner sep=3pt, minimum height=1.75cm, text width=3.6cm,
+    execute at begin node=\setlength{\baselineskip}{1.15em}},
+  focus/.style={prob, fill=blue!15, draw=blue!70!black, thick},
+  rel/.style={-{Stealth[length=2.5mm]}, thick},
+  lbl/.style={font=\scriptsize\itshape, inner sep=1pt}
+]
+\node[prob] (tsp) at (0,0) {\textbf{TSP}\\visit all locations,\\minimize travel cost};
+\node[prob] (tspp) at (0,-2.5) {\textbf{TSP with profits}\\visit a subset of\\the locations};
+\node[prob] (ptp) at (-4.6,-5.2) {\textbf{Profitable}\\\textbf{tour problem}\\maximize profit\\minus travel cost};
+\node[prob] (pctsp) at (0,-5.2) {\textbf{Prize-collecting}\\\textbf{TSP}\\minimize travel cost,\\minimum profit};
+\node[focus] (op) at (4.6,-5.2) {\textbf{Orienteering}\\\textbf{Problem}\\maximize profit,\\maximum travel cost};
+
+\draw[rel] (tsp) -- node[lbl, right=3pt] {only a subset is visited} (tspp);
+\coordinate (fork) at ($(tspp.south)!0.5!(pctsp.north)$);
+\draw[thick] (tspp.south) -- (fork);
+\draw[thick] (fork -| ptp.north) -- (fork -| op.north);
+\draw[rel] (fork -| ptp.north) -- (ptp.north);
+\draw[rel] (fork) -- (pctsp.north);
+\draw[rel] (fork -| op.north) -- (op.north);
+\end{tikzpicture}

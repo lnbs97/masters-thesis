@@ -1,0 +1,485 @@
+\chapter{User Study}
+\label{cha:user-study}
+
+With the system in place, the two forms of elicitation can be compared with
+real users. This chapter presents the user study that answers the main question,
+SQ1 and the exploratory question (\Cref{tab:research-questions}). It first
+describes the design and the procedure of a session (\Cref{sec:study-design}),
+the methods of data collection (\Cref{sec:data-collection}) and the analysis
+(\Cref{sec:analysis-method}), and then reports the results
+(\Cref{sec:results}).
+
+\section{Study Design}
+\label{sec:study-design}
+
+The study is a qualitative evaluation, because the research questions ask
+\emph{how} and \emph{why} users perceive the elicitation methods and the routes
+differently, and such questions are answered better by observing and
+interviewing people than by measuring a single outcome. This section describes
+what happens in a session, the within-subject design and the participants.
+
+\subsection{Procedure}
+\label{sec:study-procedure}
+
+Sessions took place remotely in a Microsoft Teams call, were planned for about 45 minutes
+and began with oral consent (\Cref{app:consent}). The participants opened the
+prototype (\Cref{cha:implementation}) through a personal invite link in their own
+browser and shared the browser window. The prototype guides them through all
+steps and stores their input, the routes and the answers.
+\Cref{fig:study-procedure} shows the procedure. The route settings are fixed:
+start point Düsseldorf central station, radius 5 km, time budget 240 minutes, walking. The
+three conditions of \Cref{tab:conditions} follow as phases in the \textbf{fixed
+order Baseline, Swipe, Slider}. Each route appears on a map with the list of its
+stops (\Cref{fig:screen-route}), and the questionnaire is shown below the route,
+so that every rating is given while looking at the route. In
+the closing comparison, the routes are labeled with their condition.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/study_procedure}
+    \caption[Procedure of a study session]{Procedure of a study session.}
+    \label{fig:study-procedure}
+\end{figure}
+
+\subsection{Design}
+
+The study uses a \textbf{within-subject design}: every participant experiences
+all three conditions and compares them directly. Following the framework of
+\citet[p.~448]{knijnenburg2012}, one system aspect, the form of elicitation, is
+varied while everything after the profile stays the same
+(\Cref{sec:system-overview}). The order of the conditions is the same for all
+participants: the baseline comes first, so that it is rated before the
+participants have given any input, followed by Swipe and Slider. Düsseldorf was chosen because
+the participants know the city at least in part and can judge whether the
+suggested places fit their interests.
+
+\subsection{Participants}
+
+Five participants took part, recruited by convenience sampling from my
+personal environment. A few users already reveal most problems in a
+qualitative evaluation \citep{nielsen2000}. Participants had to be adults, speak
+German, the language of the sessions, and must neither have used the mobile
+Swipesight app nor have been involved in its development, since familiarity
+with swiping or with the system could bias the comparison in favor of Swipe. At the start of the
+session, in addition to age and occupation, three background questions asked how well
+they know Düsseldorf, how
+often they use trip-planning apps and how they usually plan a sightseeing trip.
+\Cref{tab:participants} gives an overview. In the text, the participants are
+referred to as P1 to P5.
+
+\begin{longtable}{@{}P{0.07}P{0.12}P{0.27}P{0.29}P{0.25}@{}}
+\caption[Participants of the study]{Participants of the study.}\label{tab:participants}\tabularnewline
+\toprule
+ID & Age & Occupation & Familiarity with Düsseldorf & Use of trip-planning apps \\
+\midrule
+\endfirsthead
+\toprule
+ID & Age & Occupation & Familiarity with Düsseldorf & Use of trip-planning apps \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+P1 & 20--29 & psychologist & lives in the area, but knows the city little & daily \\
+P2 & 20--29 & software developer & little (3 of 10), visited before & fairly often \\
+P3 & 60--69 & architect, retired & fairly well, visited often & often \\
+P4 & 60--69 & caregiver, retired & partly, visited often & several times a month \\
+P5 & 30--39 & environmental economics officer & lives in the city (for one and a half years) & several times a week \\
+\end{longtable}
+
+\section{Data Collection Methods}
+\label{sec:data-collection}
+
+Ratings alone cannot show why a participant judged a route as they did. The
+study therefore combines three sources of data, so that the ratings can be
+interpreted through what the participants said: think-aloud during the phases, a short
+questionnaire after each route, and a semi-structured interview at the end. In
+addition, the platform stores when a participant completes a step, which gives
+the duration of each elicitation step. The sessions were held in German, and the
+quotes in the results are translated into English.
+\Cref{tab:operationalization} shows which data answer which research question.
+
+\begin{longtable}{@{}P{0.3}P{0.7}@{}}
+\caption[Data used to answer each research question]{Data used to answer each research question.}\label{tab:operationalization}\tabularnewline
+\toprule
+Question & Data used \\
+\midrule
+\endfirsthead
+\toprule
+Question & Data used \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Main question: Slider vs.~Swipe & Questionnaire items on interaction adequacy, control, satisfaction, quality; think-aloud; duration of the elicitation steps; comparison and elicitation questions in the interview \\
+\midrule[0.25pt]
+SQ1: personalized vs.~baseline & Route-quality item (the route matches my interests) compared across all three phases; interview questions on baseline vs.~personalized \\
+\midrule[0.25pt]
+Exploratory question & Interview questions on how route quality is judged; think-aloud comments during the phases \\
+\end{longtable}
+
+\subsection{Think-Aloud}
+
+Participants think aloud during the whole session. If a participant falls
+silent, the moderator reminds them to keep talking without asking about the
+route \citep[p.~xiv]{ericsson1993}. The structured questions are left for the
+closing interview, so that the comments during a phase refer to that route
+alone.
+
+\subsection{Questionnaire}
+
+After each route, participants rate seven statements on a 5-point Likert scale
+(1 = strongly disagree, 5 = strongly agree). The items are based on the ResQue
+framework \citep{pu2011} (\Cref{sec:ux-recommender}), reduced to one item per
+construct, since the questionnaire is answered three times per session
+(\Cref{tab:questionnaire}). The participants see the German wording
+(\Cref{app:questionnaire}). Items 4 and 5 describe the elicitation; for the
+baseline, they serve as a check that it is perceived as non-personalized.
+
+\begin{longtable}{@{}P{0.06}P{0.25}P{0.69}@{}}
+\caption[Questionnaire items after each route]{Questionnaire items after each route, one per ResQue construct.}\label{tab:questionnaire}\tabularnewline
+\toprule
+\# & Construct & Item \\
+\midrule
+\endfirsthead
+\toprule
+\# & Construct & Item \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & Perceived recommendation quality & The route matches my interests. \\
+\midrule[0.25pt]
+2 & Novelty & The route showed me POIs I didn't know before. \\
+\midrule[0.25pt]
+3 & Trust & I am confident the POIs on this route are worth visiting. \\
+\midrule[0.25pt]
+4 & Interaction adequacy & The system allows me to tell it what I like or dislike. \\
+\midrule[0.25pt]
+5 & Perceived control & I feel in control of modifying my taste profile. \\
+\midrule[0.25pt]
+6 & Satisfaction & Overall, I am satisfied with this route. \\
+\midrule[0.25pt]
+7 & Behavioral intention & I would use this route for an actual sightseeing trip. \\
+\end{longtable}
+
+\subsection{Closing Interview}
+
+After the three phases, a semi-structured interview of about 10 to 15 minutes
+follows, with the three routes side by side on the screen. The interview guide
+(\Cref{app:interview-guide}) covers the first impression of the routes, their
+ranking from best to worst, baseline against personalized routes, Slider against Swipe (effort,
+ability to express preferences), how the quality of a route is judged, trust in
+the suggested places, and which method Swipesight should offer if only one.
+
+\section{Analysis Method}
+\label{sec:analysis-method}
+
+The recordings were transcribed and analyzed with a structuring qualitative
+content analysis \citep[Chap.~5]{kuckartz2024}. The main categories were derived
+deductively from the research questions and the interview guide
+(\Cref{tab:main-categories}), and subcategories were formed inductively on the
+material. A coding guide with definitions and anchor examples was built on the
+first transcripts and then applied to all of them. In addition, each coded segment is
+marked with the phase in which it was said, so that think-aloud statements can
+be assigned to the route they refer to. The result is a matrix of participants
+and categories, from which the results were written per research question. An AI
+assistant pre-coded the segments, and I checked every assignment
+(\Cref{app:ai}).
+
+\begin{longtable}{@{}P{0.1}P{0.46}P{0.44}@{}}
+\caption[Main categories of the content analysis]{Main categories of the content analysis.}\label{tab:main-categories}\tabularnewline
+\toprule
+Code & Category & Research question \\
+\midrule
+\endfirsthead
+\toprule
+Code & Category & Research question \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+C1 & Fit of the routes & SQ1, main question \\
+\midrule[0.25pt]
+C2 & Effort and experience of the elicitation & main question \\
+\midrule[0.25pt]
+C3 & Ability to express preferences & main question \\
+\midrule[0.25pt]
+C4 & How route quality is judged & exploratory question \\
+\midrule[0.25pt]
+C5 & Trust & main question \\
+\midrule[0.25pt]
+C6 & Ranking and choice of a single method & main question, SQ1 \\
+\midrule[0.25pt]
+C7 & Problems and suggestions & discussion \\
+\midrule[0.25pt]
+C8 & Other & new topics from the material \\
+\end{longtable}
+
+The questionnaire answers, durations and generation times are only reported
+descriptively, since five participants do not support statistical tests. Where
+a statement refers to the route itself, for example a missing POI, the stored
+trace of the route shows why the system selected or skipped it.
+
+\section{Results}
+\label{sec:results}
+
+This section reports what the participants rated and said. The results are
+ordered by topic rather than by phase, so that statements on the same question
+appear together, and they are only interpreted in \Cref{cha:discussion}. The
+participant is given in brackets after each quote.
+
+\subsection{Ratings and Rankings}
+\label{sec:results-ratings}
+
+Five sessions took place between 14 and 17 November 2026, each lasting between
+28 and 52 minutes. All five participants completed the three phases.
+
+\Cref{fig:results-questionnaire} shows the questionnaire ratings, \Cref{tab:results-questionnaire} in the appendix the single values. The baseline
+received the lowest ratings for interaction adequacy and perceived control
+(median 1), as expected for a route without input. The two personalized routes
+are rated higher than the baseline on novelty and control, but not on fit: the
+baseline and the Swipe route have a median of 4 for fit, the Slider route of 3.
+Between the two personalized routes, the Slider route has the higher median on
+novelty, interaction adequacy, control and behavioral intention, the Swipe route
+on fit. Trust and satisfaction differ little between the three routes.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/results_questionnaire}
+    \caption[Questionnaire ratings per route]{Questionnaire ratings per item and route. Each bar shows the answers of the five participants, centered on the neutral answer 3: disagreement to the left, agreement to the right. The number in a segment is the number of participants. All single values and the medians are given in \Cref{tab:results-questionnaire}.}
+    \label{fig:results-questionnaire}
+\end{figure}
+
+The rankings in the closing interview point the other way. P1, P2 and P3 ranked
+the Swipe route first, the Slider route second and the baseline last. P4 ranked Slider first, Swipe second and the
+baseline last, but explained later that they had believed the Slider route was
+built from both the swipes and the sliders: \enquote{I thought the third one was
+both together. That's why I found it better} (P4). P5 ranked Swipe
+first, the baseline second and Slider last, and found the baseline the most
+interesting route at first, \enquote{because the coolest things are in it} (P5),
+such as the Königsallee and the Rheinturm. When asked which method Swipesight should
+offer if it could offer only one, all five chose Swipe.
+
+For P1 and P3, the ratings thus favor the Slider route while the interview favors
+the Swipe route. Their comments while filling in the questionnaire show that the
+item on interaction adequacy (\enquote{the system allows me to tell it what I like or
+dislike}) was read in two ways: as the input before the route, or as
+feedback on the finished route. P3 even switched between the two readings: P3
+gave the Swipe route a 1, reading the item as feedback, because they
+\enquote{still cannot tell what I like or dislike} about the route, but gave the
+Slider route a 4, reading it as the input: \enquote{also because of the sliders
+before} (P3). P1 and P4 read the item as feedback on the route. P5 read it as the input and gave both
+personalized routes a 5, but added about Swipe that the system let them say what
+they like, \enquote{but it didn't listen to it} (P5).
+
+\subsection{Fit of the Routes}
+\label{sec:results-fit}
+
+Four participants found that at least one personalized route fitted their
+interests better than the baseline. P5, who lives in Düsseldorf, rated the
+baseline highest on fit, since it covers \enquote{at least a few highlights in
+Düsseldorf}, but noted in the closing interview that it does not contain the art-related POIs
+they had asked for in the other two phases (P5). The baseline was described as a general
+selection: \enquote{just a mixed selection of sights that does not match
+my personal interests} (P2). Two participants saw some value in it for a
+general purpose: \enquote{as a tourist, this might not be bad at all} (P1, about
+showing the city to visitors), and P4 called it \enquote{a good route}. P3, who
+knows Düsseldorf well, knew all of its stops and rated its novelty 1. The
+baseline route is the same for every participant, since it depends only on the
+popularity of the POIs and the fixed settings.
+
+The Swipe route was described as fitting by P1, P2 and P3: \enquote{the sights are
+much better adapted to me} (P1), \enquote{many things that would interest me
+personally, as far as architecture and buildings are concerned} (P3). The Slider
+route was judged more mixed. P1 found it fitting \enquote{up to the castle
+or the Stone probably yes, and the last two not so much}, P2 found the Swipe route
+\enquote{a bit more exciting}, and P3 doubted the small monuments on it:
+\enquote{Monumento means nothing to me. There are single statues and such things
+in it [...] probably nothing particularly spectacular} (P3). P4 found that the
+Slider route had \enquote{definitely gotten better} compared with the earlier
+routes, but that its ten stops are
+\enquote{a bit much} for four hours. P5 was disappointed by both personalized
+routes: the Swipe route contained \enquote{a lot of architecture, although I
+didn't want any}, and the Slider route \enquote{again so many buildings}, apart
+from some cafés and pubs P5 liked. Overall, P5 found \enquote{quite a lot of
+niche sights} and \enquote{random office buildings} instead of highlights, and
+suggested asking whether a user already knows the city (P5).
+
+The stored routes show where these impressions come from. The Slider routes
+contain nine or ten stops, among them two to five monuments with a planned visit
+of five minutes, while the Swipe routes contain seven to nine stops. The Slider
+routes of the five participants are also much alike: the Schlossturm, Monumento,
+the oak and basalt column (\enquote{Eiche und Basaltsäule}) and the
+Dreischeibenhaus are on all five of them, although the slider values differ
+widely (e.g.\ history 0 for P2 and 63 for P3). P1 noticed a
+\enquote{Dreischeibenhaus bias}. The Swipe routes differ more between participants.
+The same holds for the profiles behind the routes (\Cref{fig:profile-similarity}):
+the Slider profiles of the five participants have a cosine similarity of 0.94 to
+0.99 with each other, the Swipe profiles of 0.63 to 0.88. The cause is discussed
+in \Cref{sec:limitations}.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/profile_similarity}
+    \caption[Similarity of the profiles between participants]{Cosine similarity between the profiles of the participants, computed from the profile vectors stored with the routes.}
+    \label{fig:profile-similarity}
+\end{figure}
+
+\subsection{Effort and Experience of the Elicitation}
+\label{sec:results-effort}
+
+Swipe was described as the method with less effort by three participants. P1
+found swiping \enquote{even less effort, because you had to think even less},
+P3 pointed out that there is \enquote{only the option to say yes or no}, and P4
+found it more pleasant: \enquote{you directly have something to see and to read,
+and the other one is just: enter the values}. P2 saw the best \enquote{output-to-input
+ratio} in Swipe, while the baseline was the least effort. P5 separated the two
+aspects: swiping \enquote{was fun and interesting} and was more pleasant, but the
+sliders were less effort, \enquote{because you only had to rank your interests
+and not swipe 30 things} (P5). P5 also valued that the cards give a first
+impression of the city. Pictures and descriptions on the cards helped to decide
+(P2, P4, P5).
+
+The sliders required abstract reflection: \enquote{I had to actively think about
+what could fall under this category} (P1), \enquote{very abstract, you didn't
+really know what falls under which point} (P2). Every participant was unsure
+about at least one category. \enquote{Leisure} was understood as an amusement
+park (P1), as shopping, the fair and sports (P3), or as activities such as
+walking, eating or watching football (P4). P2 did not know what \enquote{nature}
+and \enquote{urban life} stand for, P1 expected museums under \enquote{history}, and
+P3 noted that the categories overlap: a church belongs to religion, architecture
+and possibly art. P5 questioned the categories of the swipe cards: a music
+school is \enquote{rather education}, a concert hall \enquote{rather culture than
+art}. The scale itself was read differently as well, from
+\enquote{100 means I absolutely want to do it all day} (P1) to a share of
+interest (P4, after an explanation by the moderator), and was considered too
+fine-grained (P2, P3, P5): \enquote{better to do it in steps, from 1 to 10 or so}
+(P3). Swipe raised fewer questions; P1 asked whether a like means \enquote{I would
+want to visit it}.
+
+\Cref{tab:results-durations} shows the durations of the two elicitation steps.
+They include reading, thinking aloud and talking to the moderator, so they
+describe the session rather than the pure input effort. Swiping took longer than
+setting the sliders for four of the five participants, most clearly for P4, who
+read the description of most cards aloud. P5 set the sliders in 66 seconds, with
+round values and three categories at 0.
+
+\begin{longtable}{@{}P{0.30}P{0.11}P{0.11}P{0.11}P{0.11}P{0.11}P{0.15}@{}}
+\caption[Duration of the elicitation steps]{Duration of the elicitation steps. The elicitation steps include think-aloud and talk with the moderator.}\label{tab:results-durations}\tabularnewline
+\toprule
+ & P1 & P2 & P3 & P4 & P5 & Median \\
+\midrule
+\endfirsthead
+\toprule
+ & P1 & P2 & P3 & P4 & P5 & Median \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Swipe elicitation (s) & 176 & 169 & 145 & 342 & 217 & 176 \\
+Slider elicitation (s) & 146 & 136 & 157 & 151 & 66 & 146 \\
+\end{longtable}
+
+\subsection{Expressing Preferences, Understanding and Trust}
+\label{sec:results-trust}
+
+When asked with which method they could better express what they want, P1 and P2
+named Swipe. For P1 it \enquote{feels a bit more active. I could rather influence
+what I definitely want to see}; P2 gave the pictures and texts on the cards as the reason. P3 named Slider,
+\enquote{because you could set the areas of interest exactly}, although they
+described Swipe as \enquote{more concrete}, since it is about single sights
+instead of \enquote{groups}. P5 named Slider as well, because one can give
+points to interests \enquote{and not just sights that I had to rate either good
+or bad} (P5). P4 named first Slider and then Swipe in the same reply, so the answer
+counts for neither method.
+
+Three participants were surprised by what the Swipe route contained. P1 asked:
+\enquote{Are there also things in here that I did not like at all?} P2 noticed
+that the route contained a bridge and a church, although they had disliked all
+bridges and churches, and that a castle they had liked was missing. P5 was \enquote{disappointed that
+the things I swiped were not in it} and found a disliked art academy on the
+route; indeed, none of the ten POIs P5 liked is on P5's Swipe route. P3, in
+contrast, described the generalization as intended: if one likes one department
+store building, one probably likes the other. Three participants missed giving feedback on the route, which was not possible
+once it was generated: \enquote{with the finished route I cannot say, hm, I
+don't like that} (P1); P2 wished to replace single stops, and P4 to say
+\enquote{whether I like it or not, or ask questions}.
+
+When asked in which route they trusted most that the places suit them, four
+participants finally named the Swipe route. The reasons were their own input,
+\enquote{probably because I swiped the things} (P1), \enquote{it integrated many
+points from my liked places} (P2), and familiarity with the places: \enquote{I
+know many of them myself and know they are worthwhile} (P3). The stored data
+qualify P2's reason: two of the nine POIs P2 liked are on the Swipe route.
+P4 first named the Slider route, believing it contained both inputs, and after
+the moderator clarified the conditions named the Swipe route, \enquote{because
+it is not so long, not so many things}. P5 did not decide: their trust in Swipe
+was \enquote{broken} because the route did not match the swipes, and the doubt
+carried over to Slider, since the swipe cards had shown categories P5 would have
+assigned differently, while the sliders do not show which places fall under a
+category (P5).
+
+\subsection{Judging Route Quality}
+\label{sec:results-judging}
+
+The participants judged the routes mainly by their stops. P1 looked \enquote{at the
+stops it goes to [...] not so much at the route between the stops}, and P2 found
+that \enquote{if the monuments are interesting, that is probably more decisive}.
+Walking time and distance were mostly not considered (P1, P2, P3), partly
+\enquote{because I'm not actually planning right now} (P1). P3 would not take the
+time budget strictly and would rather skip a stop. The way between the stops
+mattered to two participants: P2 did not want to \enquote{just walk up and down
+one street}, and P3 missed whether the path is attractive or runs along a main
+road. P4 judged the length of the route and the number of stops against the time,
+since they would want to go inside. P5 named the number of stops, long stretches
+without a stop and whether the stops are worth seeing, and saw more stops as
+positive.
+
+The descriptions and pictures of the stops were named as the main aid (P1, P2,
+P4, P5), although titles and pictures were sometimes misleading: under
+\enquote{oak and basalt column} \enquote{you can't imagine much}, and an office
+building sounds dull until one knows it is the Dreischeibenhaus (P5). The map was useful to P3, who saw long stretches along the Rhine without
+any stop, but hard to read for P1, who wanted the numbers or names of the stops
+on it. P1 noticed only during the interview that the routes plan a visit time
+for each stop. P4 missed practical information: what one can do at a stop,
+whether one can go inside, opening hours, prices, and directions between the
+stops. P5 asked for opening hours and a link to buy tickets as well.
+
+\subsection{Problems and Observations from the Route Traces}
+\label{sec:results-traces}
+
+Several statements concerned the POI data rather than the methods. P1 named POIs
+that are no attractions (DB Lounge, ARAG-Hochhaus, Dreischeibenhaus), P2 dismissed
+the same kind of POIs while swiping, and P4 noted office buildings on the Swipe
+route; P4, however, liked the DB Lounge and the ARAG-Hochhaus, the latter as a
+landmark. The Kunstakademie appears twice on the Swipe routes of P1 and P3: the
+catalog contains one entry for the building and one for the institution, which
+have different Wikidata entities and are therefore not merged
+(\Cref{sec:data-basis}). P1 and P5 noted a seasonal POI that was not open at the time of the study (the
+Rhine fair) and visit times that do not fit, such as 15 minutes for the
+Rheinturm. Suggestions were to adjust the visit time of a stop (P1, P2), to
+replace single stops (P2), to merge stops that are close to each other into
+one (P2), to avoid long stretches without a stop (P3, P5), and to show the
+duration in hours instead of minutes (P5).
+
+The route traces show a pattern that explains some of the missing places. In
+every Swipe route, POIs with a long planned visit ranked among the top
+candidates but were not visited, for example the Museum Kunstpalast (90 min),
+the Düsseldorfer Schauspielhaus (120 min) and, for P2, Schloss Jägerhof (60 min).
+For P5, the three highest-ranked candidates were liked POIs with a long visit
+(Museum Kunstpalast, Hofgarten, K20), and none of the ten liked POIs reached the
+route. \Cref{fig:pool-durations} shows the pattern for all five Swipe pools: no
+POI with a planned visit of 60 minutes or more was visited, although 54 of them were in the pools and in four of the five pools the POI with the highest score was one of them. No route of any participant
+contains a stop with a planned visit longer than 45 minutes.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/pool_durations}
+    \caption[Score and visit duration of the POIs in the Swipe pools]{Normalized score against planned visit duration for the 50 POIs in the pool of each of the five Swipe routes. The durations are spread slightly so that the points do not overlap.}
+    \label{fig:pool-durations}
+\end{figure}
+
+In the flow, P4 first expected to plan the route themselves, and P5 wished to
+enter an address instead of dragging the start point. The 15 routes took a
+median of 6.4 seconds to generate (at most 7.0), up to 5 seconds of it for the
+solver; only P5's Swipe route took 3.3 seconds, as the solver stopped early.

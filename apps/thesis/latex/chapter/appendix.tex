@@ -1,0 +1,542 @@
+% One unnumbered "Appendix" chapter; the appendices are its sections A, B, ...
+% They are labeled with \label[appendix]{...}, so that \Cref prints "Appendix A".
+\cleardoublepage\phantomsection
+\addcontentsline{toc}{chapter}{Appendix}
+\chapter*{Appendix}
+\markboth{Appendix}{}
+\setcounter{section}{0}
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\theHsection}{appendix.\Alph{section}}
+% number tables and figures per appendix (Table A.1), as in the chapters (Table 4.2)
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\renewcommand{\theHtable}{appendix.\thetable}
+\renewcommand{\theHfigure}{appendix.\thefigure}
+
+The appendix collects material that supports the main text: details of the ETL
+pipeline and the implementation (\Cref{app:etl,app:implementation}), the
+materials of the user study (\Crefrange{app:questionnaire}{app:consent}), the
+list of supplementary material (\Cref{app:material}) and the use of generative
+AI (\Cref{app:ai}).
+
+\section{ETL Pipeline Details}
+\label[appendix]{app:etl}
+
+\paragraph{Attraction tags.} \Cref{tab:attraction-tags} lists the OSM tags that
+define an attraction-tagged object for the count in \Cref{tab:osm-tags}. An
+object counts if it carries at least one of the listed key-value pairs. OSM does not
+define which tags mark an attraction, so the list was compiled for this count. The counts were computed on
+the cropped extract of the study area with the script
+\texttt{apps/etl/analysis/osm\_counts.py} in the repository
+(\Cref{app:material}). An object has a Wikipedia article if its Wikidata
+entity links to an article in the German or English Wikipedia, or if it carries
+a \texttt{wikipedia} tag.
+
+\begin{longtable}{@{}P{0.22}P{0.78}@{}}
+\caption[OSM tags that define an attraction-tagged object]{OSM tags that define an attraction-tagged object.}\label{tab:attraction-tags}\tabularnewline
+\toprule
+Key & Values \\
+\midrule
+\endfirsthead
+\toprule
+Key & Values \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{tourism} & aquarium, artwork, attraction, gallery, museum, picnic\_site, theme\_park, viewpoint, wilderness\_hut, zoo \\
+\midrule[0.25pt]
+\texttt{historic} & archaeological\_site, castle, church, fort, monument, ruins, battlefield, aircraft, ship, tank, memorial, city\_gate, gate, manor, tower \\
+\midrule[0.25pt]
+\texttt{leisure} & garden, nature\_reserve, park \\
+\midrule[0.25pt]
+\texttt{natural} & volcano, cliff, cave\_entrance, spring, beach, peak, waterfall \\
+\midrule[0.25pt]
+\texttt{man\_made} & lighthouse, obelisk, tower, watermill, windmill, bridge, pier \\
+\midrule[0.25pt]
+\texttt{building} & bunker, castle, church, pagoda, ruins, tower, windmill, lighthouse, cathedral, chapel, monastery, temple \\
+\midrule[0.25pt]
+\texttt{amenity} & fountain, theatre, arts\_centre, concert\_hall, marketplace, townhall, place\_of\_worship, pub, bar, cafe, restaurant, biergarten \\
+\midrule[0.25pt]
+\texttt{place} & square \\
+\end{longtable}
+
+\paragraph{Excluded types.} After the \texttt{wikidata} filter, the extraction
+removes objects with one of the tags in \Cref{tab:excluded-tags}, since they are
+not places to visit (\Cref{sec:data-basis}). The counts in \Cref{tab:osm-tags}
+apply this step to both columns.
+
+\begin{longtable}{@{}P{0.22}P{0.78}@{}}
+\caption[OSM tags that exclude an object from the catalog]{OSM tags that exclude an object from the catalog.}\label{tab:excluded-tags}\tabularnewline
+\toprule
+Key & Values \\
+\midrule
+\endfirsthead
+\toprule
+Key & Values \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{access} & private, no \\
+\midrule[0.25pt]
+\texttt{information} & any value \\
+\midrule[0.25pt]
+\texttt{historic} & boundary\_stone, plaque \\
+\midrule[0.25pt]
+\texttt{memorial} & stolperstein \\
+\midrule[0.25pt]
+\texttt{attraction} & animal \\
+\midrule[0.25pt]
+\texttt{amenity} & funeral\_hall, parking\_entrance \\
+\midrule[0.25pt]
+\texttt{boundary} & political, administrative \\
+\midrule[0.25pt]
+\texttt{place} & city, town, village, hamlet, municipality, region, supranational\_union, suburb \\
+\midrule[0.25pt]
+\texttt{group} & administrative \\
+\midrule[0.25pt]
+\texttt{type} & route, superroute, route\_master, election, treaty, network \\
+\midrule[0.25pt]
+\texttt{route\_master} & any value \\
+\midrule[0.25pt]
+\texttt{route} & train, tram, subway, light\_rail, bus, trolleybus, ferry, bicycle, hiking, foot, mtb, railway \\
+\midrule[0.25pt]
+\texttt{railway} & rail, tram, subway, light\_rail, narrow\_gauge \\
+\end{longtable}
+
+\paragraph{Scoring and calibration.} The popularity score combines the percentile
+ranks of pageviews of the last 12 months (weight 0.50), Wikidata sitelinks (0.30),
+article length (0.08) and a prior from the primary OSM tag (0.12). The percentile
+rank of a POI is the share of POIs with a lower value, so that metrics on very
+different scales, such as millions of pageviews and dozens of sitelinks, become
+comparable and outliers do not dominate; a missing
+metric is reweighted, not treated as zero. The sightseeing relevance depends on
+the OSM tag type and on merits such as historic status, a known architect or the
+age of the building. POIs with a tourism score below 10 are removed. The weights,
+the relevance bands and the threshold were calibrated by hand on the ranked output
+for Düsseldorf, until the order of well-known places and the exclusion of
+irrelevant ones looked plausible. For four POIs whose \texttt{wikidata} tag
+points to a related entity instead of the place itself (for example the tomb of
+Karl Immermann to the writer), pageviews and sitelinks were replaced by hand with
+values typical of a local memorial.
+
+\paragraph{Check against travel websites.} For each city, the catalog of a 5~km
+radius was compared with one list of top sights (\Cref{tab:guide-check}): around
+Düsseldorf central station with \citet{mrduesseldorf2026}, around Cologne
+Cathedral with \citet{tuireiseexperten2025} and around Bonn central station with
+\citet{freizeitmonster2023}. A listed sight counts as found if the catalog
+contains it under any name, for example the Kurfürstliches Schloss in Bonn as
+the main building of the university, or, for a group such as the brewery pubs of
+Düsseldorf, one of its members. Sights outside the radius, Schloss Benrath and
+Schloss Drachenburg, are not counted. The comparison was done by hand on the
+names and is therefore informal.
+
+\begin{longtable}{@{}P{0.18}P{0.13}P{0.69}@{}}
+\caption[Check of the catalog against lists of top sights]{Check of the catalog against lists of top sights. Found: listed sights within the radius that are in the catalog.}\label{tab:guide-check}\tabularnewline
+\toprule
+City & Found & Missing \\
+\midrule
+\endfirsthead
+\toprule
+City & Found & Missing \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Düsseldorf & 10 of 14 & Altstadt, Medienhafen, Rheinuferpromenade, Rheinwiesen \\
+\midrule[0.25pt]
+Cologne & 8 of 10 & Altstadt, Botanischer Garten (Flora) \\
+\midrule[0.25pt]
+Bonn & 18 of 19 & Heerstraße \\
+\end{longtable}
+
+\noindent The missing sights are areas or streets, which either carry no
+\texttt{wikidata} tag or are excluded as districts, and the botanical garden in
+Cologne, which carries no \texttt{wikidata} tag. The individual sights of the
+missing areas, such as the Burgplatz and St.~Lambertus in the Altstadt of
+Düsseldorf or the Neuer Zollhof in the Medienhafen, are in the catalog.
+
+\paragraph{Embedding model.} The model had to understand German, since the Wikipedia
+leads are German-preferred, run locally on a consumer graphics card (an NVIDIA RTX 4060 Ti),
+and have open weights. The candidates were:
+\begin{itemize}
+\tightlist
+\item \texttt{bge-m3}
+\item \texttt{multilingual-e5-large}
+\item \texttt{microsoft/harrier-oss-v1-0.6b}
+\item \texttt{Qwen3-Embedding-0.6B}
+\end{itemize}
+Their language support was checked on the per-language results of the MTEB
+leaderboard. For a sample of POIs, the category
+scores computed with each model were inspected, and Qwen3 matched best, although
+Harrier ranks higher on the leaderboard.
+
+\section{Implementation Details}
+\label[appendix]{app:implementation}
+
+\begin{longtable}{@{}P{0.28}P{0.72}@{}}
+\caption[Modules of the backend]{Modules of the backend.}\label{tab:backend-modules}\tabularnewline
+\toprule
+Module & Content \\
+\midrule
+\endfirsthead
+\toprule
+Module & Content \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{poicatalog} & POI entity, radius query, selection of the swipe deck, import of the ETL result \\
+\midrule[0.25pt]
+\texttt{userprofiling} & Swipes, slider values, category prototypes, computation of the profiles \\
+\midrule[0.25pt]
+\texttt{recommendation} & Ranking by similarity or popularity \\
+\midrule[0.25pt]
+\texttt{routing} & Travel time and distance matrix from OSRM, pool reduction, optimization \\
+\midrule[0.25pt]
+\texttt{tripplanning} & Orchestration of one route generation, stored routes with their trace \\
+\midrule[0.25pt]
+\texttt{research} & Participants, invites, steps of the study, questionnaire answers \\
+\midrule[0.25pt]
+\texttt{admin} & Read-only queries for the admin interface \\
+\end{longtable}
+
+\begin{longtable}{@{}P{0.53}P{0.47}@{}}
+\caption[Endpoints of the backend]{Endpoints of the backend.}\label{tab:endpoints}\tabularnewline
+\toprule
+Endpoint & Purpose \\
+\midrule
+\endfirsthead
+\toprule
+Endpoint & Purpose \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{POST\ /invite/\{token\}} & Redeems an invite and starts the session \\
+\midrule[0.25pt]
+\texttt{GET\ /api/research/progress} & Current step of the participant \\
+\midrule[0.25pt]
+\texttt{POST\ /api/research/progress/advance} & Completes the current step \\
+\midrule[0.25pt]
+\texttt{POST\ /api/research/questionnaire} & Saves the answers of one block \\
+\midrule[0.25pt]
+\texttt{GET\ /api/pois/swipe-deck} & The deck of POIs for the swipe \\
+\midrule[0.25pt]
+\texttt{POST\ /api/swipes} & Saves one swipe \\
+\midrule[0.25pt]
+\texttt{POST\ /api/slider-values} & Saves the eight slider values \\
+\midrule[0.25pt]
+\texttt{POST\ /api/trips} & Generates a route for a profile type and trip configuration \\
+\midrule[0.25pt]
+\texttt{POST\ /admin/invites}, \texttt{GET\ /admin/api/...} & Create invites and read study data (admin secret) \\
+\end{longtable}
+
+\begin{longtable}{@{}P{0.3}P{0.7}@{}}
+\caption[Implementation of the ETL pipeline stages]{Implementation of the ETL pipeline stages.}\label{tab:etl-tools}\tabularnewline
+\toprule
+Stage & Implementation \\
+\midrule
+\endfirsthead
+\toprule
+Stage & Implementation \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Extraction & Download of the Geofabrik extract, circle around the center as GeoJSON, crop, \texttt{wikidata} filter and exclusion of the types listed in \Cref{app:etl} with the \texttt{osmium} command line tool \\
+\midrule[0.25pt]
+Deduplication & Python module, merges the objects with the same Wikidata ID \\
+\midrule[0.25pt]
+Metadata enrichment & Python module, queries the Wikidata and Wikipedia APIs (sitelinks, article length, pageviews) \\
+\midrule[0.25pt]
+Classification and scoring & Python module, weights and bands from a YAML file \\
+\midrule[0.25pt]
+Threshold & Own stage, so that the threshold can be changed without fetching again \\
+\midrule[0.25pt]
+Text enrichment & Python module, Wikipedia lead paragraph per POI (at most 4000 characters) \\
+\midrule[0.25pt]
+Embedding & \texttt{sentence-transformers} with Qwen3-Embedding-0.6B, also the category prototypes \\
+\midrule[0.25pt]
+Images and display name & Python modules, Wikidata image claim with Commons license data, fallback chain over name tags \\
+\midrule[0.25pt]
+Import & Python script into an \texttt{import} schema, then a Spring Boot runner of the backend maps the rows to the POI entities \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/screenshots/trip_config.png}
+    \caption[Welcome screen with the trip configuration]{Welcome screen with the trip configuration. In the study, the participants confirm the default values. Map: OpenFreeMap, OpenMapTiles, \copyright{} OpenStreetMap contributors.}
+    \label{fig:screen-trip-config}
+\end{figure}
+
+\section{Questionnaire}
+\label[appendix]{app:questionnaire}
+
+\begin{longtable}{@{}P{0.06}P{0.94}@{}}
+\caption[Questionnaire items as shown to the participants]{Questionnaire items as shown to the participants (German original of \Cref{tab:questionnaire}).}\label{tab:questionnaire-de}\tabularnewline
+\toprule
+\# & Item \\
+\midrule
+\endfirsthead
+\toprule
+\# & Item \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & Die Route entspricht meinen Interessen. \\
+\midrule[0.25pt]
+2 & Die Route hat mir Sehenswürdigkeiten gezeigt, die ich vorher nicht kannte. \\
+\midrule[0.25pt]
+3 & Ich bin zuversichtlich, dass sich die Sehenswürdigkeiten auf dieser Route lohnen. \\
+\midrule[0.25pt]
+4 & Das System erlaubt es mir, ihm mitzuteilen, was mir gefällt oder nicht gefällt. \\
+\midrule[0.25pt]
+5 & Ich habe das Gefühl, die Kontrolle über die Anpassung meines Präferenzprofils zu haben. \\
+\midrule[0.25pt]
+6 & Insgesamt bin ich mit dieser Route zufrieden. \\
+\midrule[0.25pt]
+7 & Ich würde diese Route für einen echten Sightseeing-Trip nutzen. \\
+\end{longtable}
+
+\begin{otherlanguage}{ngerman}
+\noindent Instruction: \enquote{Bitte gib für jede Aussage an, wie sehr du
+zustimmst. 1 = stimme überhaupt nicht zu, 5 = stimme voll und ganz zu.}
+\end{otherlanguage}
+
+\begin{longtable}{@{}P{0.31}P{0.23}P{0.23}P{0.23}@{}}
+\caption[Questionnaire ratings per route]{Questionnaire ratings per route (1 = strongly disagree, 5 = strongly agree). Each cell gives the values of P1 to P5 in this order and the median in brackets.}\label{tab:results-questionnaire}\tabularnewline
+\toprule
+Item & Baseline & Swipe & Slider \\
+\midrule
+\endfirsthead
+\toprule
+Item & Baseline & Swipe & Slider \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Matches interests & 2, 2, 4, 4, 4 (4) & 4, 4, 4, 5, 3 (4) & 3, 3, 5, 5, 3 (3) \\
+Novelty & 3, 4, 1, 3, 3 (3) & 4, 5, 4, 5, 4 (4) & 5, 5, 5, 5, 5 (5) \\
+Trust & 3, 4, 4, 4, 3 (4) & 3, 4, 4, 5, 2 (4) & 4, 3, 4, 5, 3 (4) \\
+Interaction adequacy & 1, 1, 1, 2, 1 (1) & 2, 4, 1, 1, 5 (2) & 4, 4, 4, 2, 5 (4) \\
+Perceived control & 1, 1, 1, 2, 1 (1) & 3, 4, 3, 3, 3 (3) & 3, 5, 4, 4, 5 (4) \\
+Satisfaction & 3, 2, 4, 4, 3 (3) & 4, 4, 4, 5, 3 (4) & 4, 3, 4, 5, 3 (4) \\
+Behavioral intention & 4, 1, 4, 5, 3 (4) & 4, 3, 4, 3, 3 (3) & 4, 1, 4, 5, 3 (4) \\
+\end{longtable}
+
+\section{Interview Guide}
+\label[appendix]{app:interview-guide}
+
+\needspace{5\baselineskip}
+\paragraph{Opening}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Wenn du dir jetzt alle drei Routen noch einmal anschaust -- was ist dein erster Eindruck?}\\
+  \textit{Looking at all three routes again now, what is your first impression?}
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Comparison and ranking}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Welche der drei Routen hat dir am besten gefallen, und warum?}\\
+  \textit{Which of the three routes did you like best, and why?}
+\item \foreignlanguage{ngerman}{Wie würdest du die drei Routen in eine Rangfolge bringen? Was unterscheidet für dich die beste von der schlechtesten?}\\
+  \textit{How would you rank the three routes? What separates the best from the worst for you?}
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Baseline versus personalized routes}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Die erste Route wurde ohne deine Angaben erstellt, rein nach Beliebtheit. Was ist dir aufgefallen, als du sie mit den anderen beiden verglichen hast?}\\
+  \textit{The first route was generated without any input from you, purely by popularity. What did you notice when you compared it with the other two?}
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Slider versus Swipe}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Du hast deine Präferenzen einmal über Slider und einmal durch das Bewerten einzelner Sehenswürdigkeiten angegeben. Wie haben sich diese beiden Wege für dich unterschieden?}\\
+  \textit{You stated your preferences once with sliders and once by rating single sights. How did these two ways differ for you?}
+\item \foreignlanguage{ngerman}{Bei welcher Methode hattest du das Gefühl, besser ausdrücken zu können, was du willst? Woran lag das?}\\
+  \textit{With which method did you feel you could better express what you want? What was the reason?}
+\item \foreignlanguage{ngerman}{Welche der beiden Methoden war angenehmer oder weniger aufwändig?}\\
+  \textit{Which of the two methods was more pleasant or less effort?}
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Judging route quality}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Woran machst du fest, ob eine Route für dich gut oder schlecht ist?}\\
+  \textit{How do you judge whether a route is good or bad for you?}
+\item \foreignlanguage{ngerman}{Was hat es dir leicht oder schwer gemacht, die Qualität einer Route einzuschätzen?}\\
+  \textit{What made it easy or hard for you to assess the quality of a route?}
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Trust}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Bei welcher Route hattest du das meiste Vertrauen, dass die vorgeschlagenen Orte wirklich zu dir passen? Woran lag das?}\\
+  \textit{In which route did you trust most that the suggested places really suit you? What was the reason?}
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Closing}
+\begin{itemize}
+\item \foreignlanguage{ngerman}{Wenn Swipesight dir nur eine dieser Methoden anbieten könnte, welche wäre das, und warum?}\\
+  \textit{If Swipesight could offer you only one of these methods, which one should it be, and why?}
+\item \foreignlanguage{ngerman}{Gibt es sonst noch etwas, das dir bei den drei Routen oder dem gesamten Ablauf aufgefallen ist?}\\
+  \textit{Is there anything else that stood out to you about the three routes or the whole procedure?}
+\end{itemize}
+
+\section{Consent Text}
+\label[appendix]{app:consent}
+
+Consent was given orally (\Cref{sec:study-procedure}): after the participant
+had agreed to the recording, the moderator started it and read the following
+text aloud, so that the consent is on the recording. The text is translated
+from German.
+
+\begin{quote}
+The recording is running. Briefly, what this is about:
+\begin{itemize}
+\tightlist
+\item I am recording our conversation as audio and will analyze it only for
+  my master's thesis. The recording stays on my computer and will be deleted
+  as soon as the thesis has been graded.
+\item In a moment I will briefly ask you about your age, occupation and a few
+  habits and note down your answers. Your input in the app is stored under
+  an ID, not under your name.
+\item For the analysis, I will have the anonymized transcript pre-coded by an
+  AI assistant. The recording itself is not passed on.
+\item You will not appear by name in the thesis, only as P1, P2 and so on.
+\item Participation is voluntary. You can stop at any time and also tell me
+  later that I should delete your data.
+\end{itemize}
+Do you agree?
+\end{quote}
+
+\section{Supplementary Material}
+\label[appendix]{app:material}
+\Cref{tab:material} lists the supplementary material, which is available in
+the following repository:
+\begin{center}
+\url{https://github.com/lnbs97/masters-thesis}
+\end{center}
+
+\begin{longtable}{@{}P{0.45}P{0.55}@{}}
+\caption[Supplementary material and its location]{Supplementary material and its location in the repository.}\label{tab:material}\tabularnewline
+\toprule
+Material & Location \\
+\midrule
+\endfirsthead
+\toprule
+Material & Location \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Demo video of the study system & \texttt{docs/demo.mp4} \\
+\midrule[0.25pt]
+Web app of the study system & \texttt{apps/web} \\
+\midrule[0.25pt]
+Backend of the study system & \texttt{apps/server} \\
+\midrule[0.25pt]
+ETL pipeline with its configuration and the analysis scripts & \texttt{apps/etl} \\
+\midrule[0.25pt]
+POI catalog of the study (output of the ETL pipeline) & \texttt{apps/etl/catalog} \\
+\midrule[0.25pt]
+Deployment of the study system (database, routing engine, proxy) & \texttt{infra} \\
+\midrule[0.25pt]
+Scripts for the result figures and the offline analysis of the slider profiles & \texttt{apps/thesis/analysis} \\
+\midrule[0.25pt]
+LaTeX source of this thesis & \texttt{apps/thesis/latex} \\
+\end{longtable}
+
+\section{Use of Generative AI}
+\label[appendix]{app:ai}
+Generative AI was used to support the work on this thesis, in agreement with the
+examiners and following the guideline of Hochschule Düsseldorf on the use of generative AI.
+
+\subsection*{Systems Used}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Claude Code} (Anthropic) with Claude Opus and Claude Sonnet models, an
+  AI assistant that works on the files of the repository. The data it reads is
+  processed by Anthropic.
+\item
+  \textbf{faster-whisper}, a speech recognition model that transcribed the
+  recordings of the sessions. It runs locally, so no recording left
+  my machine (\Cref{sec:analysis-method}).
+\end{itemize}
+
+\subsection*{Purposes}
+
+Generative AI was used for three kinds of work: language, technical work and the
+analysis of the study.
+
+\needspace{5\baselineskip}
+\paragraph{Language}
+\begin{itemize}
+\tightlist
+\item
+  structuring chapters and sections along an outline I wrote
+\item
+  drafting passages from my notes, decisions and results
+\item
+  revising the language and discussing alternative wordings
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Technical}
+\begin{itemize}
+\tightlist
+\item
+  proposals for solutions, architecture and algorithms of the prototype
+\item
+  writing program code for the web app, the backend and the ETL pipeline
+\item
+  debugging
+\end{itemize}
+
+\needspace{5\baselineskip}
+\paragraph{Study}
+\begin{itemize}
+\tightlist
+\item
+  transcription of the session recordings with faster-whisper; I checked
+  every transcript against the recording and corrected it
+\item
+  assignment of the transcript segments to the categories of the coding guide
+  with Claude Code (\Cref{sec:analysis-method}); only anonymized transcripts
+  that I had checked were given to the assistant, never the
+  recordings, and the participants agreed to this orally (\Cref{app:consent})
+\end{itemize}
+
+\subsection*{Extent of the Generated Content}
+
+\begin{itemize}
+\tightlist
+\item
+  Parts of the text were drafted by Claude Code. The content of these drafts
+  (research questions, design decisions, the study and its results) comes
+  from me; no passage was adopted without being checked and revised.
+\item
+  Parts of the program code were written by Claude Code following my
+  specifications.
+\item
+  The TikZ sources of the figures were written by Claude Code following my
+  specifications; I checked every figure against the text and
+  the data.
+\item
+  The coding of the transcripts was proposed by Claude Code; I checked
+  and corrected it for every transcript.
+\end{itemize}
+
+\subsection*{Own Revision and Review}
+
+I checked and revised all AI-generated proposals and placed them in the
+technical context. I created and validated the content, argumentation and
+results and bear sole responsibility for the thesis.

@@ -1,0 +1,9 @@
+### Prerequisite: redeem an invite in research.http first - all /api/** endpoints
+### require an active session (JSESSIONID cookie).
+
+### Find POIs near Düsseldorf city center, explicit radius
+### (each item includes photoUrl / photoAttribution for the swipe deck)
+GET {{host}}/api/pois?lat=51.2277&lon=6.7735&radiusMeters=5000
+
+### Find POIs with default radius (5000m)
+GET {{host}}/api/pois?lat=51.2277&lon=6.7735

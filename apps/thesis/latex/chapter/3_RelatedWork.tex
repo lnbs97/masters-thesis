@@ -1,0 +1,207 @@
+\chapter{Related Work}
+\label{cha:related-work}
+
+Research on trip planning and research on preference elicitation have so far
+developed largely side by side. This chapter therefore asks what each of them
+already knows about the preferences of a tourist and where this thesis goes
+beyond it. It first shows how TTDP approaches handle preferences
+(\Cref{sec:preferences-ttdp}) and then summarizes the evidence on the forms of
+elicitation (\Cref{sec:elicitation-evidence}). On this basis,
+\Cref{sec:research-gap} delimits the thesis from the closest related work and
+states the research gap.
+
+\section{Preferences in TTDP Approaches}
+\label{sec:preferences-ttdp}
+
+Most recommender systems rank individual items, whereas a tourist needs an
+executable route. Electronic tourist guides with route planning therefore
+typically separate a recommendation function, which generates a list of POIs with
+a profit for a tourist profile, from a route generation function, which builds
+the routes from this list. A third, customization function lets tourists modify
+the generated route by adding, removing or reordering POIs
+\citep[p.~292]{gavalas2014}. In this way, the output of
+the recommender becomes the scores of a TTDP (\Cref{sec:ttdp}).
+
+In the TTDP, the score of each POI is an input of the problem. It can be defined as
+a weighted function of the objective importance of a POI and of the subjective
+one, which reflects the interests of the user in POI categories
+\citep[p.~293]{gavalas2014}. How these interests are obtained, however, lies
+outside the optimization problem, and approaches differ in how they fill the
+score:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Fixed or generic scores.} The score is a general attractiveness value of
+  a POI, the same for every tourist, for example its popularity according to the
+  number of previous visits \citep[p.~6]{ruiz-meza2022}.
+\item
+  \textbf{Scores from user interests.} The tourist states interests, and the score
+  of a POI results from how well it matches them. \citet{souffriau2008} use
+  keywords and compute the score as the cosine similarity between the query and
+  the textual description of a POI. In TripBuilder, the interest of a user in a POI combines the
+  cosine similarity between a preference vector over POI categories and the
+  relevance vector of the POI with its popularity \citep[p.~3]{brilhante2015}.
+\end{itemize}
+
+The surveys are mainly concerned with the route side: objective functions,
+constraints and solution algorithms \citep{gavalas2014, ruiz-meza2022}. In the
+review of \citet{ruiz-meza2022}, user interest appears as one model extension
+among many, with a small share of the reviewed models (pp.~6, 12). Where the
+scores come from, and how a tourist could be asked for them, is thus not the
+focus of these surveys. At exactly this point, the TTDP connects to recommender
+systems, which provide the scores (\Cref{sec:rs-tourism}), and to preference
+elicitation, which determines how the user's input is collected
+(\Cref{sec:preference-elicitation}).
+
+\section{Effort, Domain Knowledge and Accuracy}
+\label{sec:elicitation-evidence}
+
+The form of elicitation has a substantial effect on the user experience
+\citep[p.~454]{knijnenburg2012}, because the forms
+(\Cref{sec:preference-elicitation}) differ in what they demand from the user and
+in how accurate the resulting profile is. The evidence on these differences is
+mixed rather than clear-cut and concerns three aspects:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Effort.} The perceived effort is part of the user experience of a
+  recommender system \citep[p.~447]{knijnenburg2012}.
+  For item-based elicitation the choice of items matters: \citet[p.~127]{rashid2002}
+  show for collaborative filtering that the technique that selects the items
+  changes both the effort of the user and the accuracy of the resulting
+  predictions. \citet[p.~3085]{loepp2014} let users choose between
+  sets of sample items and compare this with three alternatives, including manual
+  search and automatic recommending. Choosing was significantly better in 15 of
+  24 comparisons (three alternatives times eight questionnaire measures), in
+  particular for item fit, interaction effort and user control.
+\item
+  \textbf{Domain knowledge.} The most suitable form of elicitation may depend on
+  user characteristics such as domain knowledge \citep[p.~454]{knijnenburg2012}.
+  In tourism, users in the early planning phase often
+  cannot express preferences in the right terms and have little knowledge of
+  the domain. Picture-based elicitation was proposed for this reason: the user
+  selects appealing pictures, and a profile in a seven-factor model of travel
+  behavior is derived from them \citep{neidhardt2015}. A later study with 81
+  participants infers such profiles from the user's own picture collections
+  and lets the users adjust them \citep{sertkan2020}.
+\item
+  \textbf{Accuracy versus ease.} The closest comparison to this thesis is the
+  study of \citet{fink2025}. In an online survey with 382 participants of a
+  leisure-activities recommender, four visual methods (swipe, rating, two
+  items, four items) were compared. Swipe scored highest in usability and
+  completion rate, but produced the least accurate profiles; rating gave the
+  most accurate profiles but took longer and was completed less often.
+  The work is a diploma thesis that was not peer-reviewed, and it compares
+  item-based methods with each other, not with an attribute-based method.
+\end{itemize}
+
+Which of the two forms yields a better experience for route planning is not
+settled by this literature: the evidence comes from movie, leisure-activity or
+destination recommendation, and in all cases the output was a list of items,
+not a route. A route, however, changes the question. Since the user judges a whole
+sequence under a time budget, a profile error may be hidden by the optimization
+or amplified by it. It is this question that the main research question
+addresses (\Cref{sec:research-questions}).
+
+\section{Delimitation and Research Gap}
+\label{sec:research-gap}
+
+The related work thus falls into two groups that rarely meet. One group builds
+tours for tourists and takes their interests as input, while the other studies
+how to elicit preferences and rarely produces a route. This section delimits the
+thesis from the work that comes closest to it and derives the research gap.
+
+\subsection{Closest Work}
+
+Three lines of work come closest to this thesis: tour planning that takes the
+interests of the user as input, elicitation in tourism and leisure, and a system
+that combines elicitation and tour planning.
+
+\paragraph{Tour planning with user interests.} \citet{souffriau2008} present a TTDP
+algorithm for mobile tourist guides. The user states interests as keywords, and
+the score of a POI is the cosine similarity between this query and the description
+of the POI in a vector space model. This resembles the scoring in this thesis,
+but it uses term vectors and only one form of input. The approach was tested on
+generated problems with data from Ghent, which compare two algorithms in solution
+quality and speed, and not with users. TripBuilder plans
+sightseeing tours from Wikipedia POIs and geotagged Flickr photos for a time
+budget. The preference vector can be given by the user or learned, but the paper
+assumes that it is known in advance \citep[pp.~2--3]{brilhante2015}. The evaluation
+is offline: for test users of three Italian cities, the tours are compared with
+the POIs these users actually visited according to their photos
+\citep[pp.~8--9]{brilhante2015}. Both thus treat elicitation as an input and do
+not compare ways to obtain it.
+
+\paragraph{Elicitation in tourism and leisure.} The picture-based approach elicits
+travel profiles from selected pictures \citep{neidhardt2015, sertkan2020}, and
+\citet{fink2025} compares four item-based methods including swipe for a
+leisure-activities recommender. Both, however, produce a profile or a list of
+recommendations rather than a route.
+
+\paragraph{Both in one system.} \citet{qomariyah2021} present a trip planner for
+Jakarta. The user states a budget, a duration and the size of the group and then
+chooses repeatedly between pictures of two place categories, for example outdoors
+versus amusement park. A genetic algorithm selects POIs of the chosen categories
+within the constraints, and OR-Tools orders them as a travelling salesman problem.
+A questionnaire based on ResQue was answered by 24 participants. This work comes close to this thesis in its combination of
+elicitation, routing and a user-centric evaluation. It uses only one elicitation
+method, however, and since the choices are between categories, this method is
+attribute-based and is not compared with an item-based one.
+
+\subsection{Own Prior Work}
+
+My bachelor thesis developed a
+recommendation engine for a swipe-based app like Swipesight, the app this thesis
+starts from (\Cref{sec:motivation}); the engine was not integrated into the app. Its focus was the use of a stream processing framework
+for real-time recommendations. The recommendation method itself was simple, since the
+engine counted the likes and dislikes per category, and categories with a high
+share of likes were recommended more often. The POIs came from OSM, and the
+system was tested with simulated users \citep{nobis2025}. Routes were not part
+of that work. Compared with it, this thesis goes further in three respects: it represents POIs
+by a semantic vector instead of counting categories, the result is a route
+instead of single recommendations, and the system is evaluated with real
+participants.
+
+\subsection{Comparison}
+
+\Cref{tab:related-work} compares the closest work and my own prior work with this thesis in the form of
+elicitation, the routing, the data basis and the evaluation.
+
+\begin{longtable}{@{}P{0.22}P{0.22}P{0.16}P{0.20}P{0.20}@{}}
+\caption[Closest related work compared with this thesis]{The closest related work compared with this thesis.}\label{tab:related-work}\tabularnewline
+\toprule
+Work & Elicitation & Routing & Data basis & Evaluation \\
+\midrule
+\endfirsthead
+\toprule
+Work & Elicitation & Routing & Data basis & Evaluation \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\citep{souffriau2008} & keywords (text query) & yes (OP, guided local search) & POIs of Ghent with text descriptions & generated test problems, no users \\
+\midrule[0.25pt]
+\citep{brilhante2015} & preference vector over categories, assumed as given & yes (maximum coverage, TSP) & Wikipedia POIs, Flickr photos & offline, Flickr histories of test users \\
+\midrule[0.25pt]
+\citep{neidhardt2015} & pictures (item-based, implicit) & no & tourism products & first evaluations \\
+\midrule[0.25pt]
+\citep{sertkan2020} & picture collections & no & pictures, seven-factor model & user study, 81 participants \\
+\midrule[0.25pt]
+\citep{fink2025} & swipe, rating, two items, four items & no & leisure activities & online survey, 382 participants \\
+\midrule[0.25pt]
+\citep{nobis2025} & swipe (item-based), likes counted per category & no & OSM POIs of Germany & simulated users \\
+\midrule[0.25pt]
+\citep{qomariyah2021} & pairwise choice of categories (attribute-based) & yes (genetic algorithm, OR-Tools) & 201 attractions in Jakarta & ResQue questionnaire, 24 participants \\
+\midrule[0.25pt]
+This thesis & slider (attribute-based) vs.~swipe (item-based) & yes (TTDP) & OSM, Wikidata, Wikipedia & within-subject study, 5 participants \\
+\end{longtable}
+
+\subsection{Research Gap}
+
+No work was found that compares attribute-based and item-based
+preference elicitation within the same TTDP system. This thesis closes this gap: both
+approaches feed the same profile space, ranking and route optimization, so that
+a difference in the routes can be attributed to the way preferences were
+elicited.

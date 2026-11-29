@@ -1,0 +1,180 @@
+# Calibration of the attractions ETL pipeline.
+#
+# `dedup` is read by the deduplication stage, everything else by the scoring
+# stage (classify.py). The spatial mask (center, radius) is a Makefile
+# parameter, since it changes per run.
+#
+# Sightseeing relevance: each POI gets a (base, max) band from its primary OSM
+# key (see primary_key_priority), narrowed by a key=value override in
+# relevance.values. Merits (see `merits`) move the score from base towards max.
+# base == max gives a fixed score. Keys not listed here default to (1.0, 1.0).
+#
+# fame_rescue: whether Wikipedia fame (pageviews, article length) counts as a
+# merit for that key or value:
+#   none   (default) fame does not count; for ambiguous types it usually
+#          reflects the occupant (e.g. a company), not the place itself
+#   gated  fame counts only after an architectural or heritage merit fired
+#   street own, lower thresholds (see street_rescue)
+
+dedup:
+  wikidata_key: "wikidata"             # only this key, not brand:/operator:wikidata
+  max_merge_distance_m: 1000
+
+primary_key_priority:
+  - tourism
+  - historic
+  - man_made
+  - amenity
+  - leisure
+  - natural
+  - waterway
+  - landuse
+  - building
+  - highway
+  - office
+  - shop
+  - place
+
+relevance:
+  # band for a hard-gated key or value that is rescued by a historic or
+  # heritage tag
+  ambiguous_default: {base: 0.15, max: 1.0}
+
+  keys:
+    # trusted keys
+    tourism:  {base: 1.0, max: 1.0}
+    historic: {base: 1.0, max: 1.0}
+    leisure:  {base: 1.0, max: 1.0}
+    natural:  {base: 1.0, max: 1.0}
+    waterway: {base: 1.0, max: 1.0}
+    # ambiguous keys: start low, merits or value overrides raise them
+    amenity:  {base: 0.15, max: 1.0}
+    shop:     {base: 0.15, max: 1.0}
+    place:    {base: 0.15, max: 1.0}
+    railway:  {base: 0.15, max: 1.0}
+    landuse:  {base: 0.15, max: 1.0}
+    power:    {base: 0.15, max: 1.0}
+    man_made: {base: 0.15, max: 1.0}
+    building: {base: 0.15, max: 1.0, fame_rescue: gated}
+    highway:  {base: 0.15, max: 1.0, fame_rescue: street}
+    # an office's Wikidata fame is almost always the company's; only a
+    # historic or heritage tag (which makes `historic` the primary key) rescues it
+    office:   {base: 0.0, max: 0.0}
+
+  values:
+    # amenities that are destinations regardless of fame
+    - {key: amenity, value: place_of_worship, base: 1.0, max: 1.0}
+    - {key: amenity, value: theatre,          base: 1.0, max: 1.0}
+    - {key: amenity, value: concert_hall,     base: 1.0, max: 1.0}
+    - {key: amenity, value: arts_centre,      base: 1.0, max: 1.0}
+    - {key: amenity, value: cinema,           base: 1.0, max: 1.0}
+    - {key: amenity, value: monastery,        base: 1.0, max: 1.0}
+    - {key: amenity, value: marketplace,      base: 1.0, max: 1.0}
+    - {key: amenity, value: townhall,         base: 1.0, max: 1.0}
+    # gastronomy with a wikidata tag is rare (4 of ~1364 in Duesseldorf), so
+    # one that passed the wikidata gate is already notable
+    - {key: amenity, value: bar,              base: 1.0, max: 1.0}
+    - {key: amenity, value: pub,              base: 1.0, max: 1.0}
+    - {key: amenity, value: restaurant,       base: 1.0, max: 1.0}
+    - {key: amenity, value: nightclub,        base: 1.0, max: 1.0}
+    - {key: amenity, value: community_centre, base: 1.0, max: 1.0}
+
+    # never a sightseeing target
+    - {key: amenity, value: bank,        base: 0.0, max: 0.0}
+    - {key: amenity, value: post_office, base: 0.0, max: 0.0}
+    - {key: amenity, value: fuel,        base: 0.0, max: 0.0}
+    - {key: amenity, value: dentist,     base: 0.0, max: 0.0}
+    - {key: amenity, value: doctors,     base: 0.0, max: 0.0}
+    - {key: amenity, value: pharmacy,    base: 0.0, max: 0.0}
+
+    # buildings that are destinations regardless of fame
+    - {key: building, value: church,       base: 1.0, max: 1.0}
+    - {key: building, value: cathedral,    base: 1.0, max: 1.0}
+    - {key: building, value: chapel,       base: 1.0, max: 1.0}
+    - {key: building, value: castle,       base: 1.0, max: 1.0}
+    - {key: building, value: stadium,      base: 1.0, max: 1.0}
+    - {key: building, value: sports_hall,  base: 1.0, max: 1.0}
+
+    # landmark buildings that are seen from outside, not visited: capped below
+    # a full score even when every merit fires
+    - {key: building, value: office,        base: 0.15, max: 0.75, fame_rescue: gated}
+    - {key: building, value: commercial,    base: 0.15, max: 0.75, fame_rescue: gated}
+    - {key: building, value: train_station, base: 0.15, max: 0.75, fame_rescue: gated}
+    - {key: building, value: government,    base: 0.15, max: 0.75, fame_rescue: gated}
+    - {key: building, value: civic,         base: 0.15, max: 0.75, fame_rescue: gated}
+    - {key: building, value: public,        base: 0.15, max: 0.75, fame_rescue: gated}
+
+    # pedestrian squares and zones (e.g. Burgplatz)
+    - {key: highway, value: pedestrian, base: 1.0, max: 1.0}
+    # same as natural=wood
+    - {key: landuse, value: forest, base: 1.0, max: 1.0}
+    - {key: tourism, value: hotel, base: 0.15, max: 1.0}
+    - {key: place, value: neighbourhood, base: 0.15, max: 1.0, fame_rescue: street}
+
+# Merits within the relevance band. historic, old_building and architect apply
+# to every key; high_views and long_article only where fame_rescue allows it.
+merits:
+  historic: 0.55                 # historic=* or heritage(:*) present
+  old_building_years: 100
+  old_building: 0.30
+  architect: 0.45                # architect=* present
+  high_views_pv_rank: 0.75       # pageviews in the top 25%
+  high_views: 0.45
+  long_article_art_rank: 0.85    # article length in the top 15%
+  long_article: 0.35
+  access_penalty: 0.30           # multiplier when access is private or no
+
+# Streets never reach the global fame percentiles, so they use lower ones.
+# The signals are combined with OR, not added up.
+street_rescue:
+  pv_rank: 0.50
+  art_rank: 0.60
+  sitelinks_rank: 0.50
+  merit: 0.55
+
+# popularity_score = scale * weighted sum of percentile ranks; the weights are
+# renormalized per POI when a metric is missing
+popularity_weights:
+  pageviews: 0.50
+  sitelinks: 0.30
+  article_chars: 0.08
+  tag_prior: 0.12
+
+score:
+  scale: 100.0
+  # the only exclusion threshold of the pipeline
+  min_tourism: 10.0
+
+# Small prior per primary tag for POIs with sparse metadata.
+tag_prior:
+  tourism:  {__default__: 0.65, hotel: 0.20}
+  historic: {__default__: 0.70}
+  man_made: {__default__: 0.50}
+  amenity:  {__default__: 0.35, school: 0.15, hospital: 0.15}
+  leisure:  {__default__: 0.55}
+  natural:  {__default__: 0.55}
+  waterway: {__default__: 0.45}
+  landuse:  {__default__: 0.15, forest: 0.55}
+  building: {__default__: 0.35, church: 0.75, cathedral: 0.90, stadium: 0.60, sports_hall: 0.50}
+  highway:  {__default__: 0.20, pedestrian: 0.55}
+  office:   {__default__: 0.15}
+  shop:     {__default__: 0.15, mall: 0.45}
+  place:    {__default__: 0.15}
+
+# Expected visit duration in minutes, looked up like tag_prior; unlisted keys
+# use `default`.
+visit_duration_minutes:
+  default: 30
+  tourism:  {__default__: 30, museum: 90, gallery: 60, viewpoint: 15, artwork: 5, attraction: 30}
+  historic: {__default__: 20, monument: 10, memorial: 5, castle: 60, ruins: 20}
+  leisure:  {__default__: 20, park: 45, garden: 30}
+  amenity:  {__default__: 20, place_of_worship: 20, theatre: 120, concert_hall: 120, arts_centre: 60, cinema: 120, marketplace: 20}
+  building: {__default__: 20, church: 20, cathedral: 30, chapel: 15, castle: 60}
+
+# POIs whose Wikidata ID points to a person or a broader concept instead of
+# the local site; the values approximate a local site of that type.
+manual_metadata_fixes:
+  Q5086:   {pageviews: 1500, sitelinks: 4}   # piece of the Berlin Wall -> Berlin Wall
+  Q213589: {pageviews: 600, sitelinks: 2}    # grave of Karl Immermann -> the writer
+  Q261274: {pageviews: 800, sitelinks: 2}    # oak and basalt column -> "7000 Eichen"
+  Q422446: {pageviews: 400, sitelinks: 1}    # memorial -> "Aktion Rheinland"

@@ -1,0 +1,39 @@
+% Slider profile as a vector construction in the item space (Section "User Profiling").
+% Two-dimensional sketch: the normalized category prototypes lie on the unit circle
+% (drawn with radius 2.6), nature at 20, history at 65, art at 130 degrees.
+% Slider values: nature 30, history 80, art 50, the other five 0.
+% Each weighted prototype is drawn with length 0.016 * slider value; the coordinates
+% below are computed from these values.
+% Drawn at its natural size, so that all text is printed at \footnotesize.
+\begin{tikzpicture}[scale=1.1,
+    every node/.append style={font=\footnotesize},
+    proto/.style={rectangle, draw, thick, fill=white, inner sep=0pt, minimum size=2mm},
+    pt/.style={circle, fill=black, inner sep=0pt, minimum size=1.3mm},
+    vec/.style={-{Stealth[length=2mm]}, thick},
+    prof/.style={-{Stealth[length=2.6mm]}, very thick, blue!70!black}]
+% part of the unit circle
+\draw[gray!60] (-40:2.6) arc (-40:150:2.6);
+\fill (0,0) circle (1.2pt);
+
+% category prototypes
+\draw[gray, dashed] (0,0) -- (20:2.6);
+\draw[gray, dashed] (0,0) -- (65:2.6);
+\draw[gray, dashed] (0,0) -- (130:2.6);
+\node[proto, label={right:nature}] at (20:2.6) {};
+\node[proto, label={right:history}] at (65:2.6) {};
+\node[proto, label={above left:art}] at (130:2.6) {};
+
+% weighted sum, head to tail
+\draw[vec] (0,0) -- node[below, pos=0.5, yshift=-1pt] {30} (0.451,0.164);
+\draw[vec] (0.451,0.164) -- node[right] {80} (0.992,1.324);
+\draw[vec] (0.992,1.324) -- node[right, pos=0.4] {50} (0.478,1.937);
+% normalized profile on the unit circle
+\draw[prof] (0,0) -- (0.625,2.524) node[above, text=blue!70!black] {profile};
+\node[pt] at (0.478,1.937) {};
+
+% legend
+\node[proto] (k1) at (-2.4,-0.5) {};
+\node[right, xshift=2pt] at (k1.east) {category prototype};
+\draw[vec] (-2.55,-0.95) -- (-2.05,-0.95) node[right] {weighted prototype};
+\draw[prof] (-2.55,-1.4) -- (-2.05,-1.4) node[right, text=black] {profile};
+\end{tikzpicture}

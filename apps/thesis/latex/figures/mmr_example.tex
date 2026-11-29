@@ -1,0 +1,46 @@
+% Worked example of the MMR selection (Section "Candidate Ranking").
+% Five candidates, a pool of three, lambda = 0.7. Similarities used: Church 2 to
+% Church 1 0.90, to Town hall 0.50, to Museum 0.20, to Park 0.10; Town hall to
+% Church 1 0.40, to Museum 0.30, to Park 0.10; Museum to Church 1 0.30, to Park 0.20;
+% Park to Church 1 0.10. The MMR value of each POI is the one at the step it is
+% selected: Church 1 0.70, Town hall 0.44, Museum 0.40, Church 2 0.36, Park 0.22.
+% Drawn at its natural size (no \resizebox), so that all text is printed at \footnotesize.
+\begin{tikzpicture}[
+  every node/.style={font=\footnotesize},
+  item/.style={draw, minimum height=0.5cm, text width=2.8cm, inner xsep=4pt, rounded corners=1pt},
+  sel/.style={item, fill=blue!15, draw=blue!70!black},
+  dropped/.style={item, draw=gray, text=gray},
+  move/.style={-{Stealth[length=2mm]}, gray!70!black},
+  head/.style={font=\footnotesize\bfseries, anchor=base},
+  cut/.style={dashed, gray}
+]
+% ranked by score
+\node[head] at (1.6,0.55) {Ranked by score};
+\node[item] (r1) at (1.6, 0.00) {Church 1 \hfill 1.00};
+\node[item] (r2) at (1.6,-0.70) {Church 2 \hfill 0.90};
+\node[item] (r3) at (1.6,-1.40) {Town hall \hfill 0.80};
+\node[item] (r4) at (1.6,-2.10) {Museum \hfill 0.70};
+\node[item] (r5) at (1.6,-2.80) {Park \hfill 0.40};
+
+% similarity of the two churches
+\draw[gray!70!black, {Stealth[length=1.5mm]}-{Stealth[length=1.5mm]}] (r1.west) to[bend right=60] node[left, font=\scriptsize] {sim 0.90} (r2.west);
+
+% re-ranked by MMR
+\node[head] at (7.4,0.55) {Re-ranked by MMR};
+\node[sel] (m1) at (7.4, 0.00) {Church 1 \hfill 0.70};
+\node[sel] (m2) at (7.4,-0.70) {Town hall \hfill 0.44};
+\node[sel] (m3) at (7.4,-1.40) {Museum \hfill 0.40};
+\node[dropped] (m4) at (7.4,-2.10) {Church 2 \hfill 0.36};
+\node[dropped] (m5) at (7.4,-2.80) {Park \hfill 0.22};
+
+% cut after three
+\draw[cut] (-0.1,-1.75) -- (3.3,-1.75);
+\draw[cut] (5.7,-1.75) -- (9.1,-1.75);
+\node[gray, anchor=west] at (9.1,-1.75) {pool};
+
+\draw[move] (r1.east) -- (m1.west);
+\draw[move] (r2.east) -- (m4.west);
+\draw[move] (r3.east) -- (m2.west);
+\draw[move] (r4.east) -- (m3.west);
+\draw[move] (r5.east) -- (m5.west);
+\end{tikzpicture}

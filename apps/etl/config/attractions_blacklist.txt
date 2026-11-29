@@ -1,0 +1,13 @@
+access=private,no
+information
+historic=boundary_stone,plaque
+memorial=stolperstein
+attraction=animal
+amenity=funeral_hall,parking_entrance
+type=route,superroute,route_master,election,treaty,network
+route_master
+railway=rail,tram,subway,light_rail,narrow_gauge
+boundary=political,administrative
+place=city,town,village,hamlet,municipality,region,supranational_union,suburb
+route=train,tram,subway,light_rail,bus,trolleybus,ferry,bicycle,hiking,foot,mtb,railway
+group=administrative

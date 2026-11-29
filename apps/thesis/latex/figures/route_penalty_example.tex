@@ -1,0 +1,35 @@
+% Worked example of the visit decision (Section "Score, Penalty and Scale").
+% Scale 180 min, so penalty = score * 180 min. A POI is visited if its penalty is
+% larger than its detour plus its visit duration. Museum 1: score 1.0, penalty 180,
+% detour 20, visit 90 -> visited. Museum 2: score 0.2, penalty 36, detour 20,
+% visit 90 -> skipped, although it would fit into a budget of 240 min
+% (20 + 90 + 5 + 15 + 20 + 90 = 240). Viewpoint: score 0.2, penalty 36, detour 5,
+% visit 15 -> visited. The arcs carry no travel times, because a detour is the
+% difference of several arcs and does not belong to a single one.
+% Drawn at its natural size (no \resizebox), so that all text is printed at \footnotesize.
+\begin{tikzpicture}[
+  every node/.style={font=\footnotesize},
+  poi/.style={circle, draw, minimum size=8mm, inner sep=0pt},
+  chosen/.style={poi, fill=blue!15, draw=blue!70!black, thick},
+  skipped/.style={poi, draw=gray, text=gray},
+  term/.style={rectangle, rounded corners=2pt, draw, minimum width=8mm, minimum height=7mm, inner sep=2pt, font=\footnotesize\bfseries},
+  path/.style={-{Stealth[length=2.5mm]}, very thick, blue!70!black},
+  alt/.style={gray, dashed},
+  info/.style={align=left, anchor=west},
+  skipinfo/.style={info, text=gray}
+]
+\node[term] (s) at (0,0) {start};
+\node[chosen] (m1) at (3,1.6) {1.0};
+\node[chosen] (v) at (5.2,-0.2) {0.2};
+\node[skipped] (m2) at (2.4,-1.8) {0.2};
+
+\draw[path] (s) -- (m1);
+\draw[path] (m1) -- (v);
+\draw[path] (v) to[bend left=12] (s);
+\draw[alt] (s) -- (m2);
+\draw[alt] (m2) -- (v);
+
+\node[info] at ($(m1.east)+(0.2,0)$) {\textbf{Museum 1}\\penalty 180 $>$ detour 20 + duration 90 $\rightarrow$ visit};
+\node[info] at ($(v.east)+(0.2,0)$) {\textbf{Viewpoint}\\penalty 36 $>$ detour 5 + duration 15 $\rightarrow$ visit};
+\node[skipinfo] at ($(m2.east)+(0.2,-0.15)$) {\textbf{Museum 2}\\penalty 36 $<$ detour 20 + duration 90 $\rightarrow$ skip};
+\end{tikzpicture}

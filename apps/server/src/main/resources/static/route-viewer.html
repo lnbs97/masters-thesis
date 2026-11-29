@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+  Throwaway validation tool - NOT the real web app (that comes later in
+  apps/web). Just calls POST /api/trips and draws the result on a map so
+  the full pipeline (candidates -> profile -> ranking -> routing) can be
+  eyeballed. Served as a static resource by the Spring Boot app itself, so
+  there's no CORS to deal with: http://localhost:8080/route-viewer.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Route Viewer (throwaway)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  #layout { display: flex; height: 100%; }
+  #sidebar { width: 340px; padding: 12px; overflow-y: auto; box-sizing: border-box; border-right: 1px solid #ccc; }
+  #map { flex: 1; }
+  label { display: block; margin-top: 8px; font-size: 12px; color: #444; }
+  input, select { width: 100%; box-sizing: border-box; padding: 4px; font-size: 13px; }
+  button { margin-top: 12px; width: 100%; padding: 8px; font-size: 14px; cursor: pointer; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 16px 0 4px; }
+  #summary { font-size: 12px; white-space: pre-wrap; }
+  #error { color: #b00020; font-size: 12px; white-space: pre-wrap; }
+  #raw { font-size: 10px; max-height: 200px; overflow: auto; background: #f5f5f5; padding: 6px; }
+</style>
+</head>
+<body>
+<div id="layout">
+  <div id="sidebar">
+    <h1>Route Viewer</h1>
+    <div style="font-size: 11px; color: #888;">Throwaway validation tool - real web app comes later.</div>
+
+    <label>User ID</label>
+    <input id="userId" value="22222222-2222-2222-2222-222222222222">
+
+    <label>Profile type</label>
+    <select id="profileType">
+      <option value="SLIDER">SLIDER</option>
+      <option value="SWIPE">SWIPE</option>
+    </select>
+
+    <label>Latitude</label>
+    <input id="latitude" value="51.2277">
+
+    <label>Longitude</label>
+    <input id="longitude" value="6.7735">
+
+    <label>Radius (meters)</label>
+    <input id="radiusMeters" value="5000">
+
+    <label>Transport mode</label>
+    <select id="transportMode">
+      <option value="FOOT">FOOT</option>
+      <option value="BICYCLE">BICYCLE</option>
+      <option value="CAR">CAR</option>
+    </select>
+
+    <label>Duration (minutes)</label>
+    <input id="durationMinutes" value="180">
+
+    <button onclick="generateRoute()">Generate route</button>
+
+    <div id="error"></div>
+
+    <h2>Summary</h2>
+    <div id="summary">-</div>
+
+    <h2>Raw response</h2>
+    <pre id="raw">-</pre>
+  </div>
+  <div id="map"></div>
+</div>
+
+<script>
+  const map = L.map('map').setView([51.2277, 6.7735], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let layer = L.layerGroup().addTo(map);
+
+  // Standard Google/OSRM encoded polyline decoder (precision 5).
+  function decodePolyline(encoded) {
+    const points = [];
+    let index = 0, lat = 0, lng = 0;
+    while (index < encoded.length) {
+      let b, shift = 0, result = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+      shift = 0; result = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+      points.push([lat / 1e5, lng / 1e5]);
+    }
+    return points;
+  }
+
+  function endpointLatLng(route, waypointIndex) {
+    if (waypointIndex === null || waypointIndex === undefined) {
+      return [route.startLocation.latitude, route.startLocation.longitude];
+    }
+    const w = route.waypoints[waypointIndex];
+    return [w.latitude, w.longitude];
+  }
+
+  function render(route) {
+    layer.clearLayers();
+
+    const startEnd = [route.startLocation.latitude, route.startLocation.longitude];
+    L.marker(startEnd, { title: 'Start / End' })
+      .bindPopup('<b>Start / End</b>')
+      .addTo(layer);
+
+    route.waypoints.forEach((w, i) => {
+      L.marker([w.latitude, w.longitude])
+        .bindPopup(`<b>${i + 1}. ${w.name}</b><br>${w.description ?? ''}<br>Arrival: ${w.estimatedArrival}<br>Visit: ${w.visitDurationMinutes} min`)
+        .addTo(layer);
+    });
+
+    route.legs.forEach(leg => {
+      const from = endpointLatLng(route, leg.fromWaypointIndex);
+      const to = endpointLatLng(route, leg.toWaypointIndex);
+      const path = leg.geometry ? decodePolyline(leg.geometry) : [from, to];
+      L.polyline(path, { color: leg.geometry ? 'blue' : 'red', dashArray: leg.geometry ? null : '6' })
+        .bindPopup(`${(leg.distanceMeters / 1000).toFixed(2)} km, ${leg.travelDurationMinutes} min`)
+        .addTo(layer);
+    });
+
+    const bounds = L.latLngBounds([startEnd, ...route.waypoints.map(w => [w.latitude, w.longitude])]);
+    map.fitBounds(bounds.pad(0.2));
+
+    document.getElementById('summary').textContent =
+      `Waypoints: ${route.waypoints.length}\n` +
+      `Start: ${route.startTime}\n` +
+      `Finish: ${route.finishTime}\n` +
+      `Duration: ${route.actualTripDurationMinutes} min\n` +
+      `Distance: ${(route.totalTripDistanceMeters / 1000).toFixed(2)} km`;
+  }
+
+  async function generateRoute() {
+    document.getElementById('error').textContent = '';
+    document.getElementById('summary').textContent = 'Loading...';
+    document.getElementById('raw').textContent = '-';
+
+    const body = {
+      userId: document.getElementById('userId').value,
+      profileType: document.getElementById('profileType').value,
+      tripConfiguration: {
+        latitude: parseFloat(document.getElementById('latitude').value),
+        longitude: parseFloat(document.getElementById('longitude').value),
+        radiusMeters: parseFloat(document.getElementById('radiusMeters').value),
+        transportMode: document.getElementById('transportMode').value,
+        durationMinutes: parseInt(document.getElementById('durationMinutes').value, 10)
+      }
+    };
+
+    try {
+      const response = await fetch('/api/trips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${text}`);
+      }
+      const route = JSON.parse(text);
+      document.getElementById('raw').textContent = JSON.stringify(route, null, 2);
+      render(route);
+    } catch (e) {
+      document.getElementById('summary').textContent = '-';
+      document.getElementById('error').textContent = String(e);
+    }
+  }
+</script>
+</body>
+</html>

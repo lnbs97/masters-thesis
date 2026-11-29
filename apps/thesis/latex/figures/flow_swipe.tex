@@ -1,0 +1,22 @@
+% Flow of the swipe slice (Section "Slice 1: User Profiling via Swipe").
+% Needs: \usepackage[underline=false]{pgf-umlsd}
+\begin{sequencediagram}
+\newinst{user}{Participant}
+\newinst[1.9]{web}{Web app}
+\newinst[3.2]{api}{Backend}
+\newinst[3.3]{db}{Database}
+\begin{call}{web}{GET /api/pois/swipe-deck}{api}{30 POI summaries}
+  \begin{call}{api}{find POIs (lat, lon, radius)}{db}{POIs}
+  \end{call}
+  \begin{callself}{api}{select deck}{}
+  \end{callself}
+\end{call}
+\begin{sdblock}{loop}{[for each card]}
+  \mess{user}{swipe card}{web}
+  % asynchronous: the web app shows the next card without waiting for the answer
+  \begin{messcall}{web}{POST /api/swipes}{api}
+    \begin{call}{api}{insert swipe}{db}{ok}
+    \end{call}
+  \end{messcall}
+\end{sdblock}
+\end{sequencediagram}

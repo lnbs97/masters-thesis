@@ -1,0 +1,39 @@
+% UML activity diagram of the ETL pipeline (Section "Data Basis and Integration Strategy").
+% Drawn at its natural size (no \resizebox), so that all text is printed at \footnotesize.
+% Needs: the UML styles and TikZ libraries from main.tex.
+\begin{tikzpicture}[
+    a/.style={umlaction, text width=2.4cm, minimum height=1.3cm, execute at begin node={\hyphenpenalty=10000\relax}},
+    every node/.append style={font=\footnotesize}]
+\node[umlinitial] (start) at (-1.6,2.3) {};
+\node[umlobject, text width=2.4cm] (osm) at (1.3,2.3) {OSM extract\\{}[study area]};
+\node[a] (s1) at (1.3,0)  {Keep \texttt{wikidata} objects, drop excluded types};
+\node[a] (s2) at (4.4,0)  {Merge objects per Wikidata id};
+\node[a] (s3) at (7.5,0)  {Fetch sitelinks, article length, pageviews};
+\node[a] (s4) at (10.6,0) {Compute scores and visit duration};
+\node[a] (s5) at (10.6,-2.6) {Remove POIs below the threshold};
+\node[a] (s6) at (7.5,-2.6)  {Fetch Wikipedia lead paragraph};
+\node[a] (s7) at (4.4,-2.6)  {Embed text, remove POIs without text};
+\node[a] (s8) at (1.3,-2.6)  {Resolve image and display name};
+\node[umlobject, text width=2.4cm] (cat) at (1.3,-4.6) {POI catalog};
+\node[umlfinal] (end) at (-1.6,-4.6) {};
+
+\draw[umlflow] (start) -- (osm);
+\draw[umlflow] (osm) -- (s1);
+\draw[umlflow] (s1) -- (s2);
+\draw[umlflow] (s2) -- (s3);
+\draw[umlflow] (s3) -- (s4);
+\draw[umlflow] (s4) -- (s5);
+\draw[umlflow] (s5) -- (s6);
+\draw[umlflow] (s6) -- (s7);
+\draw[umlflow] (s7) -- (s8);
+\draw[umlflow] (s8) -- (cat);
+\draw[umlflow] (cat) -- (end);
+
+% number of POIs after the reducing stages
+\node[umlnote, font=\footnotesize] (n2) at (4.4,2.3) {640 POIs};
+\draw[dashed] (n2) -- (s2);
+\node[umlnote, font=\footnotesize] (n5) at (10.6,-4.6) {360 POIs};
+\draw[dashed] (n5) -- (s5);
+\node[umlnote, font=\footnotesize] (n7) at (4.4,-4.6) {311 POIs};
+\draw[dashed] (n7) -- (s7);
+\end{tikzpicture}

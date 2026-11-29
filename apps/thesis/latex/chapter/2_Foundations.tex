@@ -1,0 +1,324 @@
+\chapter{Foundations}
+\label{cha:foundations}
+
+A system that plans personalized sightseeing routes combines several fields:
+route planning contributes the optimization problem, recommender systems the
+scores this problem needs, preference elicitation the input of a new user, and
+research on user experience the means to judge the result. This chapter introduces these foundations in the same order. It begins
+with the Tourist Trip Design Problem and the routing problems behind it
+(\Cref{sec:ttdp}), continues with recommender systems and the building blocks of
+the content-based approach (\Cref{sec:rs-tourism}) and with preference
+elicitation (\Cref{sec:preference-elicitation}), and ends with the user
+experience of recommender systems (\Cref{sec:ux-recommender}). The decisions
+taken for the system of this thesis follow in \Cref{cha:concept}.
+
+\section{Tourist Trip Design Problem}
+\label{sec:ttdp}
+
+Planning a sightseeing route means deciding which places to visit and in which
+order, so that the route fits the time available and the interests of the
+tourist. In the literature this is the
+\textbf{Tourist Trip Design Problem (TTDP)}, first described as the core problem of
+a mobile tourist guide \citep{vansteenwegen2007} and since then studied in many
+variants \citep{gavalas2014, ruiz-meza2022}. To clarify what kind of optimization
+problem the TTDP is, this section places it in the family of routing problems,
+defines the Orienteering Problem as its basic model and explains how such
+problems are solved in practice.
+
+\subsection{Routing Problems}
+\label{sec:routing-problems}
+
+The best known routing problem is the \textbf{Travelling Salesman Problem (TSP)}:
+find the shortest tour that visits every location exactly once and returns to
+the start \citep[p.~1]{vansteenwegen2011}. A tourist, however, cannot visit
+every location. In the \textbf{TSP with profits}, only a subset is visited:
+every location has a profit, every connection a travel cost, and a tour from a
+fixed start, the depot, has to collect as much profit and cause as little cost
+as possible \citep[p.~295]{gavalas2014}. Since the two goals conflict, there are
+three variants with a single objective (\Cref{fig:routing-problems}). Most work on the TTDP uses the Orienteering
+Problem, because it comes closest to a tourist with a fixed amount of time
+\citep[p.~296]{gavalas2014}.
+
+\begin{figure}[H]
+    \centering
+    \input{figures/routing_problems}
+    \caption[Family of routing problems]{Family of routing problems, after \citet[pp.~295--296]{gavalas2014}. The Orienteering Problem (highlighted) is the basic model of the TTDP.}
+    \label{fig:routing-problems}
+\end{figure}
+
+All of these problems are \textbf{NP-hard} (NP: nondeterministic polynomial
+time): no algorithm is known, or expected, that solves every instance to
+optimality in polynomial time, so the effort of an exact solution grows
+exponentially with the number of locations \citep[p.~2]{vansteenwegen2011}.
+
+\subsection{Orienteering Problem}
+\label{sec:op}
+
+In the \textbf{Orienteering Problem (OP)}, a set of vertices $V$ is given, each
+vertex $i$ with a score $S_i$, and the travel time $t_{ij}$ between every two
+vertices is known. The start and the end vertex are fixed. The task is to find
+a path from the start to the end that visits some of the vertices, each at most
+once, within a time budget $T_{\max}$ and with the highest total score
+\citep[pp.~1--2]{vansteenwegen2011}. The scores are additive, so a
+vertex adds the same amount no matter which other vertices are visited. The OP
+can be seen as a combination of the knapsack problem, which selects items of
+maximum value within a capacity, here the vertices within the time budget, and
+the TSP, which orders them. If the start and the end vertex coincide, the
+path becomes a tour; the difference between the two formulations is small
+\citep[pp.~1--2]{vansteenwegen2011}. \Cref{fig:op-example} shows a small
+instance.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.8\textwidth}{!}{\input{figures/op_example}}
+    \caption[Example of an OP instance]{Example of an OP instance with the time budget $T_{\max} = 10$.
+    The numbers in the circles are the scores $S_i$, the numbers on the arcs the
+    travel times $t_{ij}$. The solid path visits two vertices with a total score of
+    14 and a travel time of 10; the two gray vertices stay unvisited, since a path
+    through them either exceeds the budget or collects less score. Only some of the
+    arcs are drawn.}
+    \label{fig:op-example}
+\end{figure}
+
+The OP is the simplest model of the TTDP. The vertices are POIs, the score
+expresses how interesting a POI is for the tourist, and the time budget is the
+time available. The time for visiting a POI is not part of the formulation, but
+it can be added to the travel times of the arcs that lead to or from the POI
+\citep[p.~2]{vansteenwegen2011}. Since this basic model leaves out much of what matters on a real trip, it is
+extended in many ways. Common extensions are time windows
+such as opening hours, visit durations \citep{lim2015} and multimodal transport
+\citep[pp.~293--294]{gavalas2014}.
+
+\subsection{Solution Methods}
+\label{sec:solution-methods}
+
+Since the OP is NP-hard (\Cref{sec:routing-problems}), exact algorithms are very
+time-consuming, and practical applications rely on heuristics, all the more since a
+tourist application needs a good route within a few seconds. One reason why the OP is hard
+is that the score of a vertex and the time to reach it are independent and often
+in conflict, so that simple heuristics easily take a wrong direction and do not
+explore the solution space well \citep[p.~2]{vansteenwegen2011}.
+
+A heuristic for a routing problem typically works in two steps. A
+\textbf{construction heuristic} first builds a valid solution, for example by
+inserting one location after the other where it adds the least travel time
+\citep[p.~971]{souffriau2008}. A \textbf{local search} then improves this solution by
+small changes, for example by inserting a further location, removing one, or
+exchanging two connections of the tour (2-opt) \citep[p.~972]{souffriau2008}.
+Local search stops in a \textbf{local optimum}, a solution that no single change
+improves, even if a better solution exists.
+
+\textbf{Metaheuristics} are strategies that guide such a search beyond local optima.
+\textbf{Guided Local Search (GLS)} does this with penalties. It describes a
+solution by properties called features, for example in the TSP ``the tour goes
+directly from city A to city B''. Each feature has a cost, here the distance
+from A to B. When the local
+search reaches a local optimum, GLS increases the penalty of the feature with the
+highest utility, which grows with the cost of the feature and falls with the
+penalties it already has. The local search then continues on the objective plus
+the accumulated penalties, which makes the current local optimum less attractive
+and moves the search to other parts of the solution space
+\citep[pp.~429--430]{voudouris2025}. Souffriau et al.\ use
+GLS for the TTDP and argue that a metaheuristic finds a good solution in a short
+time instead of spending much time on the optimal one \citep[p.~971]{souffriau2008}.
+Metaheuristics in general dominate the TTDP literature, as a systematic review
+of 102 papers confirms \citep[pp.~5, 10, 12]{ruiz-meza2022}. Their price, however, is that the
+result is a good solution without a guarantee that it is the best one.
+
+\section{Recommender Systems}
+\label{sec:rs-tourism}
+
+Recommender systems filter a large set of items for a user. Tourism is a
+frequent application, because the choice of POIs, hotels or activities is hard
+for a visitor who faces many options and little knowledge about them \citep[p.~320]{gavalas2014b}. Mobile tourism recommenders in addition use context such as
+location and time, and promise recommendations that respect personal preferences \citep[p.~319]{gavalas2014b}. After an overview of the families of recommender
+systems, this section introduces the building blocks of the content-based
+approach used in this thesis: the representation of items, the construction of
+a user profile and the ranking.
+
+\subsection{Approaches}
+
+The most widely used approaches fall into three families \citep[p.~32]{wang2025}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Collaborative filtering} recommends what similar users liked. It needs a
+  history of interactions of many users with the items.
+\item
+  \textbf{Content-based filtering} recommends items that are similar to what the
+  user liked, based on the characteristics of the items \citep[p.~73]{lops2011}.
+\item
+  \textbf{Hybrid approaches} combine both.
+\end{itemize}
+
+\subsection{Cold Start and Content-Based Filtering}
+
+Collaborative filtering depends on the interaction history of users. For a new
+user or a new item this history does not exist, which is the \textbf{cold-start
+problem} \citep[p.~194]{ricci2022}. Content-based filtering avoids this problem for items, because it needs
+only a description of the items and works for an item that nobody has rated yet
+\citep[p.~78]{lops2011}. A new user, however, still needs a profile, which is why the way of
+obtaining a first profile matters (\Cref{sec:preference-elicitation}). The price of the
+content-based approach is that recommendations stay close to what the profile
+already describes \citep[p.~79]{lops2011}, so similarity has to be balanced against diversity
+(\Cref{sec:ranking-diversity}).
+
+\subsection{Item Representation and Similarity}
+\label{sec:item-representation}
+
+A content-based recommender represents each item by features and compares items
+and user profiles by similarity (\citealp[p.~73]{lops2011}; \citealp[pp.~12--13]{ricci2022}). A modern way to obtain
+such features from text is a text embedding model, which maps a text to a
+vector so that texts with similar meaning lie close to each other. Unlike
+hand-crafted features, the dimensions of such a vector have no interpretable
+meaning. Closeness is measured by
+\textbf{cosine similarity}, which measures the angle between two vectors
+$\mathbf{u}$ and $\mathbf{v}$ and ignores their length:
+\begin{equation}
+\label{eq:cosine}
+\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert \, \lVert \mathbf{v} \rVert},
+\end{equation}
+where $\mathbf{u} \cdot \mathbf{v}$ is the dot product and $\lVert \cdot \rVert$ the
+Euclidean length of a vector. It is the most widely used measure for the
+proximity of two such vectors \citep[p.~82]{lops2011}. Ignoring the length is
+useful here, because item vectors and profiles need not be on the same scale.
+
+\subsection{Profile Construction}
+\label{sec:profile-construction}
+
+A user profile in a content-based system is a vector in the item space. The
+classic way to build it from feedback, i.e.\ the positive and negative
+reactions of the user to items, is the \textbf{Rocchio} procedure
+\citep{rocchioj.j.1971} from information retrieval
+\citep[Sec.~9.1.1]{manning2009}: the
+profile vector $\mathbf{c}$ is the centroid of the positive examples minus a
+weighted centroid of the negative examples,
+\begin{equation}
+\label{eq:rocchio}
+\mathbf{c} = \beta \cdot \frac{1}{|P|} \sum_{\mathbf{d} \in P} \mathbf{d} \; - \; \gamma \cdot \frac{1}{|N|} \sum_{\mathbf{d} \in N} \mathbf{d},
+\end{equation}
+where $P$ and $N$ are the sets of positive and negative examples, $\mathbf{d}$ is
+the vector of a single example, and the parameters $\beta$ and $\gamma$ control the
+relative importance of the two sets
+\citep[p.~93]{lops2011}. Geometrically, the profile lies at the center of the
+positive examples, shifted away from the center of the negative examples.
+Because both terms are means, the number of examples on either side does not
+change their balance; this balance is set by $\beta$ and $\gamma$ alone. Relevance feedback of
+this kind has been used in content-based recommender systems such as YourNews,
+Fab and NewT \citep[p.~93]{lops2011}. The method is simple, but it has no theoretical
+foundation and no guarantees for performance or convergence \citep[p.~93]{lops2011}; the
+choice of its parameters is therefore a design decision that has to be stated.
+While Rocchio builds a profile from reactions to single items, a user who
+states preferences for categories requires a representation of each category in
+the item space. In Rocchio classification, each class is represented by the
+centroid of its example vectors \citep[Sec.~14.2]{manning2009}. Applied to
+categories, this gives a \textbf{category prototype}, a vector for the typical
+content of a category. A weighted combination of category prototypes
+then describes a preference over categories.
+
+\subsection{Ranking and Diversity}
+\label{sec:ranking-diversity}
+
+If a profile and the items lie in the same space, the relevance of an item is
+its similarity to the profile. A ranking by similarity alone, however, tends to
+return a cluster of near-duplicates, since items that are similar to the profile
+are also similar to each other. \textbf{Diversity-aware re-ranking} counters this.
+\textbf{Maximal Marginal Relevance (MMR)} \citep[p.~335]{carbonell1998} selects
+items one by one: the next item is the one with the highest relevance that is
+not too similar to the items already selected. In a slightly adapted notation,
+the next item is
+\begin{equation}
+\label{eq:mmr}
+d^{*} = \operatorname*{arg\,max}_{d_i \in R \setminus S} \Bigl[ \lambda \cdot \mathrm{rel}(d_i) - (1 - \lambda) \cdot \max_{d_j \in S} \mathrm{sim}(d_i, d_j) \Bigr],
+\end{equation}
+where $R$ is the set of candidates, $S$ the set of items already selected,
+$\mathrm{rel}$ the relevance of an item and $\mathrm{sim}$ the similarity between two
+items. In the original formulation, the relevance is the similarity of an item
+to a query; the notation $\mathrm{rel}$ is more general, because this thesis
+also uses popularity as the relevance (\Cref{sec:user-profiling}). With $\lambda = 1$ the selection follows the relevance alone;
+smaller values give more weight to diversity.
+
+\section{Preference Elicitation}
+\label{sec:preference-elicitation}
+
+A content-based recommender needs a profile, but a new user has none.
+\textbf{Preference elicitation} is the process of asking the user for the
+information to build it. Since the profile can only be as good as this input,
+and since the input costs the user effort, elicitation is a design decision with
+consequences for both the quality of the recommendations and the user
+experience.
+
+Elicitation can be \textbf{implicit}, when the system infers preferences from
+behavior such as clicks or dwell time, or \textbf{explicit}, when the user is asked.
+Implicit feedback is inferred from the observed interaction of a user with items
+\citep[p.~10]{ricci2022} and therefore does not yet exist for a new user. The most direct
+way to learn about a new user is to ask, for example by presenting items to rate \citep[p.~127]{rashid2002}. For this reason, both approaches compared in this thesis are explicit.
+
+Explicit elicitation is commonly distinguished by what the user is asked about
+\citep[p.~1]{biyik2023}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Attribute-based:} the user states preferences for characteristics of
+  items, for example by choosing categories or setting weights.
+\item
+  \textbf{Item-based:} the user reacts to concrete items, by rating them, choosing
+  between them or approving them. Classic examples are rating a set of
+  presented items when signing up \citep[p.~127]{rashid2002} and choosing among
+  sets of sample items \citep[p.~3085]{loepp2014}.
+\end{itemize}
+
+Mixed forms that combine both also exist \citep[pp.~1--2]{biyik2023}.
+
+\section{User Experience of Recommender Systems}
+\label{sec:ux-recommender}
+
+Research on recommender systems typically focuses on the accuracy of the
+algorithms, but accuracy only partially constitutes the user experience of such
+a system \citep[p.~441]{knijnenburg2012}. This section therefore explains what user
+experience means, how it can be evaluated for a recommender and which principle
+of interface design helps to compare forms of elicitation.
+
+\textbf{User experience} is defined as the ``user's perceptions and responses
+that result from the use and/or anticipated use of a system, product or
+service'' \citep[Sec.~3.2.3]{internationalorganizationforstandardization2018}.
+User experience is therefore broader than \textbf{usability}, the
+``extent to which a system, product or service can be used by specified users to
+achieve specified goals with effectiveness, efficiency and satisfaction in a
+specified context of use'' \citep[Sec.~3.1.1]{internationalorganizationforstandardization2018}. While usability asks whether a task can be done well, user experience
+also covers how the person perceives and judges the use.
+
+\citet[p.~446]{knijnenburg2012} propose a framework for the user-centric evaluation of
+recommender systems. In this framework, what the system objectively does, for
+example the form of elicitation, affects how users perceive it, for example
+the perceived control (subjective system aspects). This perception in turn
+affects how users evaluate the system, for example their satisfaction
+(experience), and both affect their observable behavior. Personal and
+situational characteristics also influence the experience and the interaction.
+The evaluation can be directed at the system itself, at the decision process, for
+example the perceived effort, or at the outcome, for example the satisfaction
+with a choice \citep[pp.~446--447]{knijnenburg2012}.
+
+\textbf{ResQue} \citep[p.~157]{pu2011} is a framework for measuring the quality of the user
+experience of a recommender with a questionnaire. Its final model has 15
+constructs and 32 questions, validated with a large user survey. The constructs
+are structured into four dimensions: perceived system qualities, the beliefs that
+result from them, attitudes, and behavioral intentions. The perception of a
+system thus influences beliefs, attitudes and finally behavior. Among the system
+qualities, \textbf{interaction adequacy} concerns the mechanisms through which users
+interact with the recommender: initial preference elicitation, preference revision
+and explanation. Among the beliefs, \textbf{perceived ease of use}, also called
+perceived cognitive effort, describes whether users can accomplish their tasks
+quickly, correctly and without frustration. \textbf{Control} describes whether users
+feel in control of the interaction, which includes the ability to revise their
+preferences.
+
+For the comparison of elicitation forms, one principle of interface design is
+particularly relevant: \textbf{recognition rather than recall}, one of the
+usability heuristics of \citet{nielsen1994}. According to this principle, an
+interface should make elements, actions and options visible, so that users do
+not have to remember information from one part of the interface to another.
+Interfaces that support recognition thus lower the cognitive effort of their
+users.

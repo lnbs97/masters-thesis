@@ -1,0 +1,45 @@
+% Relation of score, penalty and scale (Section "Score, Penalty and Scale").
+% The penalty grows linearly with the score, the scale is its slope. The cost of
+% a visit (detour + visit duration) is a horizontal line per POI; a POI is
+% visited if its penalty lies above its cost, i.e. if score > cost / scale.
+% Example POIs: museum 20 + 90 = 110 min,
+% viewpoint 5 + 15 = 20 min, scale 180 min (twice the 90-min museum).
+% Minimum scores: 20/180 = 0.11 (viewpoint), 110/180 = 0.61 (museum).
+% The dotted line shows a scale of 90 min (factor 1): even a perfect museum
+% (penalty 90 < 110) is not worth its visit.
+\begin{tikzpicture}[every node/.style={font=\footnotesize}]
+\begin{axis}[width=0.68\textwidth, height=6.5cm,
+  xmin=0, xmax=1.08, ymin=0, ymax=200,
+  xlabel={normalized score}, ylabel={minutes},
+  xtick={0,0.11,0.61,1},
+  ytick={0,20,90,110,180},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  axis lines=left, clip=false,
+  ]
+
+% cost of a visit (detour + visit duration)
+\addplot[gray, dashed, domain=0:1] {110};
+\node[anchor=west, gray] at (axis cs:1.02,110) {museum: 20 + 90};
+\addplot[gray, dashed, domain=0:1] {20};
+\node[anchor=west, gray] at (axis cs:1.02,20) {viewpoint: 5 + 15};
+
+% penalty = score x scale
+\addplot[very thick, blue!70!black, domain=0:1] {180*x}
+  node[pos=0.86, sloped, below, blue!70!black] {penalty, scale 180};
+\addplot[thick, densely dotted, gray!70!black, domain=0:1] {90*x};
+\node[anchor=north west, gray!70!black] at (axis cs:0.80,72) {penalty, scale 90};
+
+% minimum scores: where the penalty line crosses a cost line
+\draw[gray, very thin] (axis cs:0.111,0) -- (axis cs:0.111,20);
+\draw[gray, very thin] (axis cs:0.611,0) -- (axis cs:0.611,110);
+
+% the POIs of the route example
+\addplot[only marks, mark=*, mark size=2.2pt, blue!70!black] coordinates {(1,180)};
+\node[anchor=west] at (axis cs:1.02,180) {Museum 1: visit};
+\addplot[only marks, mark=*, mark size=2.2pt, blue!70!black] coordinates {(0.2,36)};
+\node[anchor=south west, align=left, inner sep=1pt] (lbl) at (axis cs:0.03,116) {score 0.2, penalty 36:\\Viewpoint: visit (36 $>$ 20)\\Museum 2: skip (36 $<$ 110)};
+\draw[gray, very thin] (lbl.south -| {axis cs:0.2,0}) -- (axis cs:0.2,40);
+\addplot[only marks, mark=o, mark size=2.2pt, gray!70!black] coordinates {(1,90)};
+\node[anchor=west, gray!70!black] at (axis cs:1.02,90) {with scale 90: skip};
+\end{axis}
+\end{tikzpicture}

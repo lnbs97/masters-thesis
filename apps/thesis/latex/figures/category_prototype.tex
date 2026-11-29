@@ -1,0 +1,48 @@
+% Construction of a category prototype (Section "Slider: attribute-based").
+% Left: the hand-written example sentences of the category nature (translated
+% from German, apps/etl/src/etl/vectorize.py). Right: two-dimensional sketch of
+% the item space; positions are illustrative. The nature prototype (9.2, 1.1375)
+% is the mean of the four sentence vectors; the art prototype is drawn for contrast.
+% Drawn at its natural size, so that all text is printed at \footnotesize.
+\begin{tikzpicture}[
+    every node/.append style={font=\footnotesize},
+    sent/.style={draw, fill=white, align=left, text width=4.3cm, inner sep=3pt,
+      font=\scriptsize},
+    proto/.style={rectangle, draw, thick, fill=white, inner sep=0pt, minimum size=2.4mm},
+    pt/.style={circle, fill=black, inner sep=0pt, minimum size=1.5mm},
+    gpt/.style={circle, fill=gray!60, inner sep=0pt, minimum size=1.5mm},
+    flow/.style={-{Straight Barb[length=1.6mm, width=2.8mm]}, thick}]
+
+% example sentences of the category nature
+\node[anchor=south west, font=\footnotesize\bfseries] at (0,2.15) {Category nature (translated)};
+\node[sent, anchor=north west] (s1) at (0,2.1)  {(1) A nature reserve with forests and lakes.};
+\node[sent, anchor=north west] (s2) at (0,1.25) {(2) A park with old trees and green areas.};
+\node[sent, anchor=north west] (s3) at (0,0.4)  {(3) A viewpoint with a view of the landscape.};
+\node[sent, anchor=north west] (s4) at (0,-0.45) {(4) A geological or ecological natural phenomenon, e.g.\ a cave, a waterfall or a glacier.};
+
+% embedding step
+\draw[flow] (4.9,0.4) -- node[above, align=center] {embedding\\model} (6.7,0.4);
+
+% item space
+\draw[gray!70] (6.9,-2.3) rectangle (12.4,2.6);
+\node[anchor=north west, text=gray] at (6.95,2.55) {item space};
+
+% sentence vectors of nature and their mean
+\coordinate (np) at (9.2,1.1375);
+\node[pt, label={[font=\scriptsize]left:1}] (p1) at (8.2,1.4) {};
+\node[pt, label={[font=\scriptsize]above:2}] (p2) at (9.6,1.95) {};
+\node[pt, label={[font=\scriptsize]below:3}] (p3) at (8.8,0.3) {};
+\node[pt, label={[font=\scriptsize]below:4}] (p4) at (10.2,0.9) {};
+\foreach \p in {p1,p2,p3,p4} \draw[gray, dashed] (\p) -- (np);
+\node[proto] (npn) at (np) {};
+\node[align=left, anchor=west] (nl) at (10.45,1.75) {nature\\prototype};
+\draw[thin] (npn.north east) -- (nl.west);
+
+% art, for contrast
+\coordinate (ap) at (8.0,-1.225);
+\foreach \x/\y in {7.6/-0.8, 8.6/-0.6, 7.4/-1.7, 8.4/-1.8} {
+  \draw[gray!60, dashed] (\x,\y) -- (ap);
+  \node[gpt] at (\x,\y) {};}
+\node[proto, draw=gray] at (ap) {};
+\node[text=gray, align=left, anchor=west] at (8.95,-1.25) {art\\prototype};
+\end{tikzpicture}

@@ -1,0 +1,197 @@
+\chapter{Implementation}
+\label{cha:implementation}
+
+The concept leaves open how its parts are realized and how they communicate
+during a study session. This chapter describes the implementation, starting with
+the architecture and the technology stack (\Cref{sec:architecture}). Since all
+other functions read the POI catalog and its embeddings, the ETL pipeline that
+builds them offline comes next (\Cref{sec:etl-pipeline}).
+\Crefrange{sec:slice-swipe}{sec:slice-route-generation} then follow one function
+each through the system: profiling via swipe, profiling via slider and route
+generation. Further details are given in \Cref{app:implementation}.
+
+\section{Architecture and Tech Stack}
+\label{sec:architecture}
+
+The prototype is a web application built for the study. Although it shares the
+idea of rating places and the open data basis with the mobile Swipesight app of
+\Cref{sec:motivation}, it is a separate application and shares no code with it. \Cref{fig:architecture} shows its parts
+and how they are deployed for the study, and \Cref{tab:tech-stack} lists their
+technologies. The web app communicates with the backend through a
+Representational State Transfer (REST) application programming interface (API).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{figures/architecture}}
+    \caption[Deployment of the study system]{Unified Modeling Language (UML) deployment diagram of the study system.}
+    \label{fig:architecture}
+\end{figure}
+
+\begin{longtable}{@{}P{0.17}P{0.37}P{0.46}@{}}
+\caption[Parts of the study system and their technologies]{Parts of the study system and their technologies.}\label{tab:tech-stack}\tabularnewline
+\toprule
+Part & Technology & Role \\
+\midrule
+\endfirsthead
+\toprule
+Part & Technology & Role \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Web app & React 19, TypeScript, Vite, Mantine, TanStack Query, MapLibre GL & The whole study flow in the browser: invite, personalization, route, questionnaire, comparison \\
+\midrule[0.25pt]
+Backend & Kotlin 2.3, Spring Boot 4.1, Java 25, Hibernate, Flyway & REST API, sequence of the study steps, profiling, ranking, route generation \\
+\midrule[0.25pt]
+Database & PostgreSQL 18 with PostGIS and pgvector & POI catalog with geometry and embeddings, all study data \\
+\midrule[0.25pt]
+Routing engine & OSRM, one instance each for car, foot and bicycle & Travel times, distances and leg geometries from the OSM road network \\
+\midrule[0.25pt]
+Optimizer & Google OR-Tools, inside the backend & Selects and orders the stops (\Cref{sec:route-optimization}) \\
+\midrule[0.25pt]
+Proxy and access & Caddy, Cloudflare Tunnel & One public origin for the participants \\
+\midrule[0.25pt]
+ETL & Python, \texttt{osmium}, GNU Make & Builds the POI catalog offline (\Cref{sec:etl-pipeline}) \\
+\end{longtable}
+
+PostgreSQL uses PostGIS \citep{postgisprojectsteeringcommittee2026} for the
+geometries and radius queries and pgvector \citep{pgvectorcontributors2026} for
+the embeddings. Participants reach the system through a Cloudflare Tunnel, and
+Caddy serves the web app and the API under a single origin.
+
+The backend is divided into modules that follow the parts of the concept
+(catalog, profiling, recommendation, routing, trip planning, research); each owns
+a database schema, and modules refer to each other by identifiers only
+(\Cref{tab:backend-modules}). The sequence of
+steps a participant goes through (\Cref{fig:study-procedure}) is controlled by
+the backend: the web app asks for the current step, and the backend accepts only
+its completion. In this way, the order is the same for all participants (R5),
+since the back button of the browser cannot return to an earlier step.
+
+\section{ETL Pipeline}
+\label{sec:etl-pipeline}
+
+The ETL pipeline runs before the study and produces the catalog that the
+slices in the following sections read from the database. The stages of \Cref{fig:etl-pipeline} are a chain in which each stage reads a file
+and writes a file, orchestrated by GNU Make, which rebuilds a stage only if one of
+its inputs changed. The stages that call the Wikidata and Wikipedia APIs cache
+their responses, so that an interrupted run continues with what is missing. The
+input is the OSM extract of the Regierungsbezirk Düsseldorf from Geofabrik
+\citep{geofabrikgmbh2026} with the state of 5 July 2026, cropped and filtered with \texttt{osmium}
+\citep{topf2026}; the other stages are Python modules, and the embeddings are
+computed with \texttt{sentence-transformers}. All calibration values are kept in
+one YAML (YAML Ain't Markup Language) file. The Wikidata and Wikipedia data were fetched in July 2026; the
+pageviews cover the 12 complete months before the fetch. A separate import step
+loads the result into PostgreSQL, where each POI is stored with its position as
+a PostGIS point, its embedding and category vector as pgvector columns, its
+popularity score, its visit duration, and its photo with attribution. \Cref{tab:etl-tools} lists the implementation of
+each stage.
+
+\section{Slice 1: User Profiling via Swipe}
+\label{sec:slice-swipe}
+
+\Cref{fig:flow-swipe} shows the flow of the swipe. The backend fetches the POIs
+within the radius with a PostGIS query and selects the deck
+(\Cref{sec:user-profiling}). Since the selection is deterministic, every
+participant gets the same deck in the same order. The web app sends every
+decision at once without waiting for the answer, so that the participant can go
+on with the next card, and the backend stores each decision as one row per
+swipe.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{figures/flow_swipe}}
+    \caption[Flow of the swipe]{Flow of the swipe: loading the deck and saving a swipe.}
+    \label{fig:flow-swipe}
+\end{figure}
+
+The cards form a stack (\Cref{fig:screen-elicitation}, top). A participant
+decides by dragging the card, with two buttons or, since the study runs mainly
+on laptops, with the arrow keys. The profile itself is not stored; instead, the
+backend computes it from the stored swipes when a route is generated. The raw
+input thus shows
+exactly what a participant decided, and the parameters could be changed
+afterwards without losing it.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=10.5cm, trim={20 0 20 0}, clip]{images/screenshots/swipe.png}\\[0.6cm]
+    \includegraphics[width=\textwidth, trim={0 24 36 0}, clip]{images/screenshots/slider.png}
+    \caption[Elicitation screens of the prototype]{Elicitation screens of the prototype: a card of the swipe deck (top) and the eight sliders (bottom). Photos and texts: Wikipedia and Wikimedia Commons (CC BY-SA).}
+    \label{fig:screen-elicitation}
+\end{figure}
+
+\section{Slice 2: User Profiling via Slider}
+\label{sec:slice-slider}
+
+The slider follows the same pattern, but with a single request
+(\Cref{fig:flow-slider}), since there is no deck to load. The screen
+(\Cref{fig:screen-elicitation}, bottom) shows one slider from 0 to 100 per
+category, all starting at 0. The participant can continue as soon as one slider
+is above 0, and the values are stored as one \texttt{vector(8)} row. The category
+prototypes are embedded by the ETL pipeline with the same model as the POIs and
+imported with the catalog. When a route is generated, the backend computes the
+weighted sum of \Cref{sec:user-profiling}, and from then on the slider profile
+and the swipe profile cannot be told apart.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{figures/flow_slider}}
+    \caption[Flow of the slider]{Flow of the slider: saving the slider values.}
+    \label{fig:flow-slider}
+\end{figure}
+
+\section{Slice 3: Route Generation}
+\label{sec:slice-route-generation}
+
+The third slice leads from a profile to the route on the map and is the only
+one that connects all modules. The web app calls \texttt{POST\ /api/trips} with the profile type
+(baseline, swipe or slider) and the trip configuration, which the participants
+confirm on the welcome screen (\Cref{fig:screen-trip-config}).
+\Cref{fig:flow-route} shows the calls between the parts.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{figures/flow_route}}
+    \caption[Flow of the route generation]{Flow of the route generation.}
+    \label{fig:flow-route}
+\end{figure}
+
+The backend performs the steps of the route generation (\Cref{sec:system-overview}): it
+fetches the candidates with a PostGIS radius query, computes the profile, ranks
+and reduces the candidates (\Cref{sec:candidate-ranking}), requests the travel
+times between the 51 locations from the OSRM instance of the transport mode, and
+runs the optimizer (\Cref{sec:route-optimization}). From the solution, it
+computes the arrival times, asks OSRM for the geometry of each leg, and stores
+and returns the route. The route screen draws the legs on a MapLibre map and
+lists the stops with their arrival times and visit durations
+(\Cref{fig:screen-route}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth, trim={0 51 7 36}, clip]{images/screenshots/route.png}
+    \caption[Route screen of the study platform]{Route screen of the study platform with the map and the list of stops. Map: OpenFreeMap, OpenMapTiles, \copyright{} OpenStreetMap contributors. Photos and texts: Wikipedia and Wikimedia Commons (CC BY-SA).}
+    \label{fig:screen-route}
+\end{figure}
+
+Each route is stored with a \textbf{trace}: the profile vector, the parameters,
+the score of every candidate, the POIs selected by MMR, the visited POIs and the
+generation time. A read-only admin interface, reachable only on the moderator's
+machine, shows the study data of each participant and, for every route, the path
+from the candidates through the ranking and MMR to the final route. It was used
+to explain the routes in the analysis (\Cref{sec:analysis-method}).
+\Cref{fig:trace} shows the four stages for the Swipe route of the first study participant (P1, \Cref{tab:participants}).
+
+\newcommand{\tracepanel}[1]{%
+  \IfFileExists{images/screenshots/#1.png}%
+    {\includegraphics[width=0.48\textwidth]{images/screenshots/#1.png}}%
+    {\fbox{\parbox[c][4.5cm][c]{0.46\textwidth}{\centering screenshot\\\texttt{\detokenize{#1.png}}}}}}
+\begin{figure}[H]
+    \centering
+    \subfigure[Candidates in the radius (306)]{\tracepanel{trace_1_candidates}}\hfill
+    \subfigure[Ranking by similarity to the profile]{\tracepanel{trace_2_ranking}}\\
+    \subfigure[Pool of 50 selected by MMR]{\tracepanel{trace_3_mmr}}\hfill
+    \subfigure[Route with numbered stops, enlarged]{\tracepanel{trace_4_route}}
+    \caption[Trace of the Swipe route of P1 in the admin interface]{Trace of the Swipe route of P1 in the admin interface. The orange marker is the start point. (b) The darker the blue, the higher the score. (c) Blue POIs were selected by MMR, gray ones discarded. (d) Enlarged to the city center; light blue POIs were in the pool but not visited. Map: OpenFreeMap, OpenMapTiles, \copyright{} OpenStreetMap contributors.}
+    \label{fig:trace}
+\end{figure}

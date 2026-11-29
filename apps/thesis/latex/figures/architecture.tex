@@ -1,0 +1,39 @@
+% UML deployment diagram of the study system (Section "Architecture and Tech Stack").
+% Drawn at its natural size (no \resizebox), so that all text is printed at \footnotesize.
+% Needs: the UML styles and TikZ libraries from main.tex.
+\begin{tikzpicture}[
+    env/.style={umlnode, text width=3.0cm, minimum height=1.5cm},
+    every node/.append style={font=\footnotesize},
+    umlpathlabel/.append style={font=\footnotesize}]
+% participant computer with the browser and the web app
+\node[umlnode, fill=none, minimum width=4.8cm, minimum height=4.2cm] (pc) at (2.4,0) {};
+\node[anchor=north, align=center] at (pc.north) {«device»\\[-2pt]participant computer};
+\node[umlnode, fill=none, minimum width=4.2cm, minimum height=2.6cm] (browser) at (2.4,-0.6) {};
+\node[anchor=north, align=center] at (browser.north) {«executionEnvironment»\\[-2pt]browser};
+\node[umlartifact, text width=2.6cm] (webart) at (2.4,-1.25) {«artifact»\\web app (React)};
+
+% Cloudflare
+\node[umlnode, text width=2.6cm, minimum height=1.5cm] (edge) at (11.8,-0.6) {«device»\\Cloudflare edge};
+
+% study machine, row 1: request path from right to left
+\node[umlartifact, text width=2.2cm] (cfd) at (11.8,-5.2) {«artifact»\\cloudflared};
+\node[env, text width=2.6cm] (caddy) at (7.4,-5.2) {«container»\\Caddy\\web build, proxy};
+\node[env, text width=3.9cm] (jvm) at (2.3,-5.2) {«executionEnvironment»\\JVM 25\\Spring Boot backend};
+% study machine, row 2: routing, data and the offline ETL
+\coordinate (machinetop) at ($(jvm.north)+(0,0.6)$);
+\node[env] (osrm) at (2.3,-8.4) {«container»\\OSRM ×3\\car, foot, bicycle};
+\node[env] (db) at (6.9,-8.4) {«container»\\PostgreSQL 18\\PostGIS, pgvector};
+\node[env, text width=3.9cm] (py) at (11.8,-8.4) {«executionEnvironment»\\Python\\ETL pipeline (offline)};
+\node[umlnode, fill=none, fit=(cfd)(caddy)(jvm)(py)(osrm)(db)(machinetop), inner sep=8pt] (machine) {};
+\node[anchor=north west] at (machine.north west) {«device» study machine};
+
+% communication paths. A path that meets a node on its right or top side ends at
+% the outer edge of the 3D box, i.e. 0.22 to the right of or above the front face.
+\draw[umlpath] ($(pc.east |- edge)+(0.22,0)$) -- node[umlpathlabel, above=1pt] {HTTPS} (edge.west);
+\draw[umlpath] (edge.south) -- node[umlpathlabel, right=2pt] {tunnel} (cfd.north);
+\draw[umlpath] (cfd.west) -- node[umlpathlabel, above=1pt] {HTTP} ($(caddy.east)+(0.22,0)$);
+\draw[umlpath] (caddy.west) -- node[umlpathlabel, above=1pt] {HTTP} ($(jvm.east)+(0.22,0)$);
+\draw[umlpath] (jvm.south) -- node[umlpathlabel, right=2pt] {HTTP} ($(osrm.north)+(0,0.22)$);
+\draw[umlpath] (jvm.south east) -- node[umlpathlabel, above right=0pt] {JDBC} (db.north west);
+\draw[umlpath] (py.west) -- node[umlpathlabel, above=1pt] {SQL} ($(db.east)+(0.22,0)$);
+\end{tikzpicture}
